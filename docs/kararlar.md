@@ -67,3 +67,9 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
   - Depoyu değiştiren git komutlarını (add, commit, push ...) kullanıcı çalıştırır; Claude komutları ve Conventional Commits biçiminde mesaj önerir.
 - **Neden:** Adımlar sindirilebilir kalır. D1–D3'ün sonuçları sonraki tasarımı değiştirebileceği için önceden ayrıntılı yazılan plan boşa gider. Bağlam penceresi kontrol altında tutulur.
 - **Bulgu:** Claude Code'un status line'ı VS Code eklentisinde görünmüyor. Bağlam doluluğu `/context` komutuyla ya da faz sınırlarıyla takip ediliyor.
+
+## K-11: Unity projesi ayarları ve JSON kütüphanesi (2026-12-06)
+
+- **Karar:** `com.unity.nuget.newtonsoft-json` 3.2.2 kuruldu (kullanıcı onayıyla); `Evo.Core` onu precompiled referans olarak kullanır. `m_EnableEnhancedDeterminism: 1`. Fixed Timestep tam 0.02 s (`m_Count: 2822400`; Unity'nin varsayılanı 2822399, yani 0.02'den biraz küçük).
+- **Neden:** Config/IO için JsonUtility `noEngineReferences` olan Core'da kullanılamaz. Belirlenimcilik deneyleri için fizik ayarları en baştan sabitlenir.
+- **Alternatifler:** System.Text.Json (Unity'de resmî destek yok), JSON'u sonraya bırakmak.

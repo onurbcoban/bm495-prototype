@@ -15,8 +15,8 @@ Unity editöründe proje açıkken komut satırından test çalışmaz; önce ed
 
 ```bash
 UNITY="C:/Users/onurb/Desktop/Unity/6000.6.12f1/Editor/Unity.exe"
-"$UNITY" -batchmode -projectPath unity/CreatureEvo -runTests -testPlatform EditMode -testResults TestResults/editmode.xml -logFile TestResults/editmode.log
-"$UNITY" -batchmode -projectPath unity/CreatureEvo -runTests -testPlatform PlayMode -testResults TestResults/playmode.xml -logFile TestResults/playmode.log
+"$UNITY" -batchmode -projectPath unity/CreatureEvo -runTests -testPlatform EditMode -testResults "$(pwd)/TestResults/editmode.xml" -logFile TestResults/editmode.log
+"$UNITY" -batchmode -projectPath unity/CreatureEvo -runTests -testPlatform PlayMode -testResults "$(pwd)/TestResults/playmode.xml" -logFile TestResults/playmode.log
 ```
 
 Çıkış kodu 0 ise testler geçti, 2 ise başarısız test var.

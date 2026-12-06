@@ -1,0 +1,14 @@
+{
+    "name": "Evo.Sim.Tests",
+    "rootNamespace": "Evo.Sim.Tests",
+    "references": ["Evo.Core", "Evo.Sim", "UnityEngine.TestRunner"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

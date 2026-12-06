@@ -1,0 +1,14 @@
+{
+    "name": "Evo.Runner",
+    "rootNamespace": "Evo.Runner",
+    "references": ["Evo.Core", "Evo.Sim"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

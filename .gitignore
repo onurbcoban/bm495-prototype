@@ -8,6 +8,7 @@ unity/CreatureEvo/[Bb]uild/
 unity/CreatureEvo/[Bb]uilds/
 *.csproj
 *.sln
+*.slnx
 .vs/
 .vscode/
 

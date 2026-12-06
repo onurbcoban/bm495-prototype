@@ -1,0 +1,14 @@
+{
+    "name": "Evo.EditorTools",
+    "rootNamespace": "Evo.EditorTools",
+    "references": ["Evo.Core", "Evo.Sim", "Evo.Runner"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

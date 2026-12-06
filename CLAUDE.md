@@ -12,11 +12,11 @@ Goal: test the assumptions in the project's SRS/SDD with experiments D1-D6 and p
 Unity editor: `C:/Users/onurb/Desktop/Unity/6000.6.12f1/Editor/Unity.exe` (`$UNITY` below). Close the project in the editor before batch runs.
 
 ```bash
-"$UNITY" -batchmode -projectPath unity/CreatureEvo -runTests -testPlatform EditMode -testResults TestResults/editmode.xml -logFile TestResults/editmode.log
-"$UNITY" -batchmode -projectPath unity/CreatureEvo -runTests -testPlatform PlayMode -testResults TestResults/playmode.xml -logFile TestResults/playmode.log
+"$UNITY" -batchmode -projectPath unity/CreatureEvo -runTests -testPlatform EditMode -testResults "$(pwd)/TestResults/editmode.xml" -logFile TestResults/editmode.log
+"$UNITY" -batchmode -projectPath unity/CreatureEvo -runTests -testPlatform PlayMode -testResults "$(pwd)/TestResults/playmode.xml" -logFile TestResults/playmode.log
 ```
 
-Exit code 0 = pass, 2 = test failures. Read only the result summary (`<test-run ... result= total= passed= failed=>`) and the failing cases, never the whole XML or log.
+Run from the repo root. `-testResults` must be absolute: Unity resolves a relative path against the project folder. Exit code 0 = pass, 2 = test failures. Read only the result summary (`<test-run ... result= total= passed= failed=>`) and the failing cases, never the whole XML or log.
 
 ## Architecture rules
 

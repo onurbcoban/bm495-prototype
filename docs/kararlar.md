@@ -1,0 +1,69 @@
+# Kararlar
+
+Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir karar değişirse eski kayıt silinmez; yeni bir kayıt eklenir ve eskisine atıf yapılır.
+
+## K-01: Tek Unity projesi, iki katman (2026-12-06)
+
+- **Karar:** Genom, GA, kontrolcü matematiği, fitness ve dosya işlemleri, Unity'ye bağımlı olmayan `Evo.Core` assembly'sinde durur ve EditMode testleriyle sınanır. Fizik ve deneyler aynı projede, ayrı assembly'lerde (`Evo.Sim`, `Evo.Runner`) yer alır.
+- **Neden:** SDD'deki TK-06 kararını ilk günden doğrular; senkron tutulacak ikinci bir proje olmaz.
+- **Alternatifler:** Ayrı bir .NET kütüphanesi (testler Unity'siz ve daha hızlı çalışır, ama DLL kopyalamak ve sürüm uyumu derdi var). Her şeyi MonoBehaviour'larda toplamak (en hızlı başlangıç, ama ölçümlere güvenilmez ve kod temel olarak kalamaz).
+
+## K-02: Fizik adımlarını elle ilerletmek (2026-12-06)
+
+- **Karar:** Evrim ve deneylerde `Physics.simulationMode = SimulationMode.Script` kullanılır; adımlar `Simulate(0.02f)` ile elle ilerletilir. SDD'deki `Time.timeScale` ile hızlandırma kullanılmaz.
+- **Neden:** Adımlar kare hızından bağımsız olur; ekransız çalışmada daha hızlıdır ve sonuçlar daha kolay tekrarlanır.
+- **Alternatifler:** `Time.timeScale` ile hızlandırma (SDD 4.2). Her karede çalışacak fizik adımı sayısı sınırlı olduğu için hızlanma da sınırlı kalır.
+- **SDD'ye etkisi:** Şekil 4.3'teki fizik döngüsünü MOD-DY sürmeli.
+
+## K-03: Yaratıkları ayrı şeritlere yerleştirmek (2026-12-06)
+
+- **Karar:** Aynı nesildeki yaratıklar tek bir sahnede, 20 m arayla ayrı şeritlerde benzetilir; çarpışmaları önlemek için fizik katmanları kullanılmaz. Her yaratığın kendi `PhysicsScene`'inde benzetildiği alternatif, D2 deneyinde bununla karşılaştırılacak.
+- **Neden:** 15 saniyede 20 m'ye ulaşılamaz, bu yüzden katmana gerek kalmaz ve Unity'nin 32 katman sınırı sorun olmaz.
+- **Alternatifler:** Fizik katmanlarıyla ayırmak (SDD TK-05); grup büyüklüğü 32 katman sınırına takılır. Ayrı fizik sahneleri; konumdan bağımsız sonuç verir ama daha yavaş olabilir (D2 ve D3 karar verecek).
+
+## K-04: Sabit gövde şablonu (2026-12-06)
+
+- **Karar:** Prototipte tek bir gövde şablonu kullanılır: bir gövde parçası ve her biri 2 parçalı 4 bacak (9 parça, 8 dönel eklem). Yalnızca sürekli değerler evrimleşir; bağlanılan yüz ve eklem ekseni sabit.
+- **Neden:** Kesikli genlerin (yüz, eksen) nasıl mutasyona uğrayacağı belgelerde tanımlı değil. Bu soru prototipte erteleniyor.
+- **Alternatifler:** SDD'deki serbest ağaç genomu (kesikli genler için mutasyon tanımı gerekir); yönlü çizge genomu (FR-GN-06, ikinci aşama).
+
+## K-05: H4'ün tanımını sıkılaştırmak (2026-12-06)
+
+- **Karar:** Bir yaratık ancak gövdenin dikeyle yaptığı açı 60°'den küçükse **ve** gövde merkezinin yüksekliği başlangıç yüksekliğinin en az %50'siyse "ayakta" sayılır.
+- **Neden:** Belgelerdeki tanım yalnızca açıya baktığı için, yere yassı yatan hareketsiz bir kutu da H4'ü geçiyordu.
+- **Alternatifler:** Kök parçanın zemine hiç değmemesi şartı. Daha katı, ama bazı gövde biçimlerini haksız yere eleyebilir.
+- **SRS'ye etkisi:** H4 ve FR-FT-03'ün tanımı revize edilmeli (D4 sonucuyla birlikte).
+
+## K-06: Prototipte üç tohum (2026-12-06)
+
+- **Karar:** Her deney 1, 2 ve 3 tohumlarıyla, yani üç kez tekrarlanır. Proje planında beş tekrar öngörülmüştü.
+- **Neden:** 4 haftalık prototipin hesaplama bütçesi. Bahar döneminde beş tekrara dönülecek.
+- **Alternatifler:** Beş tohum (planda yazan); deney süresini yaklaşık %70 artırır.
+
+## K-07: RL için A yolu (2026-12-06)
+
+- **Karar:** Elle tasarlanmış sabit bir gövde, bir yandan ML-Agents PPO ile, bir yandan da GA ile (sinir ağı kontrolcüsü) eğitilir; mesafe, benzetim adımı ve gerçek süre karşılaştırılır. A iyi giderse B'ye, kötü giderse C'ye geçilir.
+- **Neden:** RL'nin daha iyi yürüyüş bulup bulamadığını sınar. Ayrıca yaratığın kendi ömrü içinde öğrenmesinin (B yolu) maliyetini hesaplamaya yarayacak rakamları verir.
+- **Alternatifler:** B: Gövde evrimi ve her gövdenin kontrolcüsü için RL (hibrit). Kişisel bilgisayarlarla ve 4 haftada gerçekçi değil. C: RL'yi bahara bırakmak.
+
+## K-08: Unity sürümü ve depo yapısı (2026-12-06)
+
+- **Karar:** Unity 6000.6.12f1 kullanılır. Depo `bm495-prototype-onur` adıyla GitHub'da tutulur. `bitirme-dokumanlar/` ve yapay zekâ tasarım ve planları (`docs/superpowers/`) depoya girmez; `CLAUDE.md` ve ekip için yazılan belgeler girer.
+- **Neden:** Kurulu olan sürüm. Bitirme belgeleri zaten ayrı paylaşılıyor; planlar yalnızca bu prototipin yürütülmesi için.
+- **Açık:** Ekibin ortak kullanacağı Unity sürüm numarası.
+
+## K-09: Geliştirme araçları (2026-12-06)
+
+- **Karar:** VS Code'da C#, C# Dev Kit ve Unity eklentileri kullanılır (kurulu). Unity'nin resmî Claude eklentisi (`Unity-Technologies/unity-agent-plugin`, beta) Faz 0'da denenecek; yetersiz kalırsa MCP for Unity (CoplayDev) kullanılacak. claude-mem, ECC ve graphify kullanılmıyor.
+- **Neden:** VS Code'un tanılama bilgisiyle derleme hataları Unity'yi açmadan görülebilir. Unity eklentisi testleri ve build'leri editör üzerinden çalıştırabiliyor. Reddedilen eklentiler, kurulu olanlarla (superpowers, ponytail, context-mode) örtüşüyor ya da bu boyutta bir projede gereksiz.
+- **Alternatifler:** Yalnızca batch modda Unity komutları (yavaş, ama her zaman çalışır).
+
+## K-10: Çalışma düzeni (2026-12-06)
+
+- **Karar:**
+  - İş fazlara bölünür. Her fazın ayrı bir plan dosyası olur ve ancak önceki faz bitince yazılır.
+  - Her adımdan sonra kısa bir rapor verilir ve onay beklenir.
+  - İlerleme bir devir notunda tutulur. Yeni oturuma faz sonunda ya da konuşma uzadığında geçilir.
+  - Depoyu değiştiren git komutlarını (add, commit, push ...) kullanıcı çalıştırır; Claude komutları ve Conventional Commits biçiminde mesaj önerir.
+- **Neden:** Adımlar sindirilebilir kalır. D1–D3'ün sonuçları sonraki tasarımı değiştirebileceği için önceden ayrıntılı yazılan plan boşa gider. Bağlam penceresi kontrol altında tutulur.
+- **Bulgu:** Claude Code'un status line'ı VS Code eklentisinde görünmüyor. Bağlam doluluğu `/context` komutuyla ya da faz sınırlarıyla takip ediliyor.

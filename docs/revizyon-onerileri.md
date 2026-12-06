@@ -1,0 +1,27 @@
+# SRS ve SDD Revizyon Önerileri
+
+Belgelerin (Literatür Taraması ve Proje Planı, SRS 1.0, SDD 1.0) 6 Aralık 2026'daki incelemesinde bulunan sorunlar. Deneyler ilerledikçe bu listeye yenileri eklenecek. Deney sonuçları için bkz. `bulgular.md`, verilen kararlar için bkz. `kararlar.md`.
+
+## Belge incelemesi (2026-12-06)
+
+Önem sırasına göre.
+
+1. **H4 çok kolay geçiliyor.** "Ayakta durma" yalnızca gövdenin dikeyle yaptığı açıya (60°) bakıyor. Bu tanımla yere yassı yatan, hareketsiz bir kutu da H4'ü geçer. Bir yükseklik eşiği eklenmeli (bkz. K-05). İlgili yerler: Plan 4.1 H4, SRS FR-FT-03.
+2. **Mesafenin yönü ve süresi tanımsız.** "İleri yön" dünyanın +x ekseni mi, yoksa yatay düzlemdeki toplam yer değiştirme mi, belli değil. H5 "15 sn'de 5 m" diyor, fitness ise 2. saniyeden ölçüyor (yani 13 sn). Erken sonlandırmanın ayakta durma deneylerinde kapalı olması gerektiği de yazılmamış. İlgili yerler: SRS FR-FT-01, FR-FT-05, Plan H5.
+3. **Çaprazlama oranı belirsiz.** Plandaki Çizelge 4.1'de "0,5 olasılıkla tekdüze çaprazlama" yazıyor: Bu, çaprazlamanın %50 ihtimalle uygulanması mı, yoksa her genin 0,5 olasılıkla ebeveynlerden birinden gelmesi mi? Ayrıca gen düzeyinde çaprazlama, bir ebeveynin gövdesiyle öbürünün kontrolcüsünü karıştırıyor; parça düzeyinde çaprazlama daha uygun olabilir. İlgili yerler: Plan Çizelge 4.1, SDD 5.3.
+4. **Kesikli genlerin mutasyonu tanımsız.** Gauss mutasyonu (SDD Eş. 5.3) yalnızca sürekli genler için çalışır; parçanın bağlandığı yüz ve eklem ekseni gibi kesikli genler için bir tanım yok. Ayrıca SDD Ek A'daki örnek genomda birimler karışık: genlik ve açı sınırları derece, faz radyan.
+5. **Fizik çalıştırma tasarımı.** `Time.timeScale` ile hızlandırma yerine fizik adımlarını elle ilerletmek (`Physics.Simulate`) önerildi (bkz. K-02). Fizik katmanlarıyla ayırmak 32 katman sınırına takılıyor (bkz. K-03). İlgili yerler: SDD TK-05, TK-08, 4.2.
+6. **Hesaplama bütçesi belirtilmemiş.** 5 yapılandırma × 5 tekrar × 300 nesil = 7.500 nesil eder; nesil başına 1 dakikayla (NFR-08) bu, tek makinede 125 saate kadar çıkar. Bu rakam plana yazılmalı.
+7. **Küçük notlar:**
+   - SRS 2.3'teki "önce geçici dosyaya yaz, sonra adını değiştir" kuralının bir gereksinim kimliği yok; bu yüzden TK-09 bir gereksinime bağlanamıyor.
+   - Eklem sürücüsünün sertlik ve sönüm değerleri her yaratık için aynı; kütlesi çok farklı parçalarda kararsızlığa yol açabilir.
+   - Parça sayısı değişen genomlarda (ikinci aşama) çeşitlilik ölçüsü olan Öklid uzaklığı tanımsız kalıyor.
+   - SDD'nin Çizelge 2.1'i literatür taramasını ve proje planını iki ayrı belge gibi gösteriyor; ikisi tek belge.
+8. **Takvim.** Plandaki Çizelge 4.3'e göre G5 sonunda (6 Aralık) İP1 ve İP2'nin bitmiş, İP3'ün de yarıya gelmiş olması gerekiyordu. Kod tarafında yaklaşık 4–6 hafta gerideyiz.
+
+## Diyagramlar
+
+- **Şekil 1.1 (SRS, seviye 1 veri akış diyagramı):** Ara kayıt (checkpoint) için bir veri deposu yok, oysa FR-DY-05 bunu istiyor. Görselleştirme süreci genomu D2'den alıyor ama "Yaratık ve fizik" süreciyle bağlantısı yok; SDD ise oynatmayı MOD-YF üzerinden yapıyor.
+- **Şekil 1.2 ve 4.2 (aktivite diyagramı):** En iyi genom yalnızca döngü bittikten sonra kaydediliyor; FR-DY-03 her neslin en iyi genomunun kaydedilmesini istiyor. Nesil başına ara kayıt adımı da eksik.
+- **Şekil 4.3 (sıralama diyagramı):** Fizik adımlarını hangi modülün ilerlettiği gösterilmemiş. K-02'ye göre bu döngüyü MOD-DY sürmeli.
+- **Şekil 4.1 ve Çizelge 4.1 (SDD):** MOD-FT şekilde «Unity» diye etiketlenmiş, çizelgede "kısmen" yazıyor. Metinde açıklanmış; küçük bir tutarsızlık.

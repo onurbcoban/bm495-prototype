@@ -1,0 +1,49 @@
+# bm495-prototype
+
+Prototype for the BM495 graduation project "3D creatures that learn to walk via evolutionary algorithms" (Unity, C#).
+Goal: test the assumptions in the project's SRS/SDD with experiments D1-D6 and produce presentation material (plots, tables, videos). The code may be thrown away; documents may be revised based on findings.
+
+- Design: `docs/superpowers/specs/2026-12-06-prototip-design.md`
+- Plans: `docs/superpowers/plans/00-genel-plan.md` (phases + status), one file per phase
+- Findings: `docs/bulgular.md`. Decisions: `docs/kararlar.md`
+
+## Commands
+
+Unity editor: `C:/Users/onurb/Desktop/Unity/6000.6.12f1/Editor/Unity.exe` (`$UNITY` below). Close the project in the editor before batch runs.
+
+```bash
+"$UNITY" -batchmode -projectPath unity/CreatureEvo -runTests -testPlatform EditMode -testResults TestResults/editmode.xml -logFile TestResults/editmode.log
+"$UNITY" -batchmode -projectPath unity/CreatureEvo -runTests -testPlatform PlayMode -testResults TestResults/playmode.xml -logFile TestResults/playmode.log
+```
+
+Exit code 0 = pass, 2 = test failures. Read only the result summary (`<test-run ... result= total= passed= failed=>`) and the failing cases, never the whole XML or log.
+
+## Architecture rules
+
+- `Evo.Core` (Assets/Scripts/Core): no UnityEngine (`noEngineReferences`). Genome, GA, controller math, fitness formulas, config, IO. Covered by EditMode tests.
+- `Evo.Sim` (Assets/Scripts/Sim): ArticulationBody creatures, manual physics stepping (`SimulationMode.Script`). Covered by PlayMode tests.
+- `Evo.Runner` (Assets/Scripts/Runner): experiments, headless entry point, replay.
+- Dependencies point one way: Runner -> Sim -> Core. Never the reverse.
+- One public type per file; namespace matches folder (`Evo.Core.GA`, ...).
+- Determinism: no `UnityEngine.Random`, `Time.deltaTime` or `GetHashCode` in simulation or GA code. All randomness comes from `Rng` seeded via `Seeds.Derive`.
+- Angles are radians everywhere; convert to degrees only when writing ArticulationBody drive targets/limits.
+- Write numbers with `CultureInfo.InvariantCulture`.
+- No magic numbers in logic: tunable values live in `ExperimentConfig`, template values in `QuadrupedTemplate`.
+
+## Workflow
+
+- Session start: read the "Son durum" section of `docs/superpowers/plans/00-genel-plan.md` first; it is the handoff note.
+- Work from the current phase file only; do not read other phase files unless needed.
+- One step = one focused change (about 150 lines or less) + its test run + a short report: what changed, test result, next step. Then stop and wait for approval ("devam").
+- Before using a Unity API, verify it for Unity 6000.6 (docs or existing code); do not guess signatures or units.
+- When a decision changes or a new one is made, add an entry to `docs/kararlar.md` (date, decision, reason, alternatives).
+- Record experiment results in `docs/bulgular.md` (assumption, method, result, impact on SRS/SDD).
+- Ask before adding any Unity package, NuGet/precompiled DLL, Python library or Python version.
+- After each step, update "Son durum" in `00-genel-plan.md`. When a phase ends, also update its row in the phase table; write the next phase file only then.
+
+## Do not read (token budget)
+
+- `bitirme-dokumanlar/*.pdf`: the design doc summarizes what is needed.
+- `unity/CreatureEvo/{Library,Temp,Logs,UserSettings}/`, `*.meta`, scene/prefab YAML unless the task is about it.
+- Unity logs: search for `error|Exception|Failed`; do not read whole logs.
+- Experiment outputs (`experiments/out/`): read summaries (`generations.csv` tail, json results), not `individuals.csv` in full.

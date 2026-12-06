@@ -1,0 +1,28 @@
+# Unity
+unity/CreatureEvo/[Ll]ibrary/
+unity/CreatureEvo/[Tt]emp/
+unity/CreatureEvo/[Oo]bj/
+unity/CreatureEvo/[Ll]ogs/
+unity/CreatureEvo/[Uu]ser[Ss]ettings/
+unity/CreatureEvo/[Bb]uild/
+unity/CreatureEvo/[Bb]uilds/
+*.csproj
+*.sln
+.vs/
+.vscode/
+
+# Project documents and AI planning (local only)
+bitirme-dokumanlar/
+docs/superpowers/
+
+# Generated outputs
+Builds/
+TestResults/
+experiments/out/
+experiments/videos/
+
+# Python environments and RL runs
+analysis/.venv/
+rl/.venv/
+rl/results/
+__pycache__/

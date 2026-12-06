@@ -73,3 +73,9 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** `com.unity.nuget.newtonsoft-json` 3.2.2 kuruldu (kullanıcı onayıyla); `Evo.Core` onu precompiled referans olarak kullanır. `m_EnableEnhancedDeterminism: 1`. Fixed Timestep tam 0.02 s (`m_Count: 2822400`; Unity'nin varsayılanı 2822399, yani 0.02'den biraz küçük).
 - **Neden:** Config/IO için JsonUtility `noEngineReferences` olan Core'da kullanılamaz. Belirlenimcilik deneyleri için fizik ayarları en baştan sabitlenir.
 - **Alternatifler:** System.Text.Json (Unity'de resmî destek yok), JSON'u sonraya bırakmak.
+
+## K-12: Unity'nin resmî Claude eklentisi ertelendi (2026-12-06)
+
+- **Karar:** `unity@unity-agent-plugin` Faz 0'da kurulmadı. Sim fazında (ArticulationBody yaratıkları) yeniden değerlendirilecek. O zamana kadar testler batch komutuyla çalışır.
+- **Neden:** Batch komutu yeterli ve deneylerin çalışma biçimiyle aynı. Eklentinin CLI'ı açık editör istiyor, batch koşuları ise editörün kapalı olmasını gerektiriyor. Eklenti her oturuma (Unity dışı projeler dahil) bir SessionStart talimatı ekliyor. Ayrıca Unity CLI ve adı/sürümü belgelenmemiş bir Pipeline paketi gerektiriyor.
+- **Alternatifler:** Şimdi kurup denemek; MCP for Unity (CoplayDev). K-09'daki "Faz 0'da denenecek" kısmının yerini alır.

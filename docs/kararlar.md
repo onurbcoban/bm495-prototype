@@ -79,3 +79,9 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** `unity@unity-agent-plugin` Faz 0'da kurulmadı. Sim fazında (ArticulationBody yaratıkları) yeniden değerlendirilecek. O zamana kadar testler batch komutuyla çalışır.
 - **Neden:** Batch komutu yeterli ve deneylerin çalışma biçimiyle aynı. Eklentinin CLI'ı açık editör istiyor, batch koşuları ise editörün kapalı olmasını gerektiriyor. Eklenti her oturuma (Unity dışı projeler dahil) bir SessionStart talimatı ekliyor. Ayrıca Unity CLI ve adı/sürümü belgelenmemiş bir Pipeline paketi gerektiriyor.
 - **Alternatifler:** Şimdi kurup denemek; MCP for Unity (CoplayDev). K-09'daki "Faz 0'da denenecek" kısmının yerini alır.
+
+## K-13: Plan ve proje belgeleri depoya alınmaz (2026-12-06)
+
+- **Karar:** `docs/superpowers/` ve `bitirme-dokumanlar/` `.gitignore`'da kalır. Başka makinede çalışırken bu klasörler elle taşınır.
+- **Neden:** Kullanıcının tercihi.
+- **Alternatifler:** İkisini ya da yalnızca `docs/superpowers/`'ı gizli depoya almak.

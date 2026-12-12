@@ -6,6 +6,21 @@ namespace Evo.Core.Genomes
         public const int JointCount = 2 * LegCount;
         public const int PartCount = JointCount + 1;
         public const int NetInputCount = 20;
+        public const int BodyGeneCount = 3 + 8 * LegCount;
+
+        public static readonly GeneRange TorsoX = new GeneRange(0.2f, 0.6f);
+        public static readonly GeneRange TorsoY = new GeneRange(0.1f, 0.3f);
+        public static readonly GeneRange TorsoZ = new GeneRange(0.2f, 0.6f);
+        public static readonly GeneRange Attach = new GeneRange(-0.45f, 0.45f);
+        public static readonly GeneRange LegLength = new GeneRange(0.1f, 0.35f);
+        public static readonly GeneRange LegThickness = new GeneRange(0.04f, 0.12f);
+        public static readonly GeneRange JointLimit = new GeneRange(0.17f, 1.57f);
+
+        public static readonly GeneRange Frequency = new GeneRange(0.3f, 3f);
+        public static readonly GeneRange Amplitude = new GeneRange(0f, 1f);
+        public static readonly GeneRange Phase = new GeneRange(0f, (float)(2 * System.Math.PI));
+        public static readonly GeneRange Offset = new GeneRange(-1f, 1f);
+        public static readonly GeneRange Weight = new GeneRange(-3f, 3f);
 
         public static int UpperPart(int leg) => 1 + 2 * leg;
 

@@ -85,3 +85,9 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** `docs/superpowers/` ve `bitirme-dokumanlar/` `.gitignore`'da kalır. Başka makinede çalışırken bu klasörler elle taşınır.
 - **Neden:** Kullanıcının tercihi.
 - **Alternatifler:** İkisini ya da yalnızca `docs/superpowers/`'ı gizli depoya almak.
+
+## K-14: Genom SDD'deki gibi parça ağacıdır (2026-12-12)
+
+- **Karar:** `Genome` bir `PartGene` listesi ve bir `ControllerGene` tutar; GA için genleri sabit sırayla düz dizi olarak verir. Genom dosyası SDD Ek A'daki `parts` biçiminde yazılır; tasarım belgesindeki `body[]`/`ctrl[]` alanlarının yerini alır. Açılar radyandır.
+- **Neden:** SDD TK-06 (kesin karar) ağaç yapısını istiyor; prototip SDD'nin ayrıntılı tasarımını da sınamalı.
+- **Alternatifler:** İki düz `float` dizisi (daha az kod, ama SDD'den sapar).

@@ -1,10 +1,42 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><title>Proje haritası</title>
-<style>body{font-family:sans-serif;margin:2rem;background:#fff;color:#111}</style></head><body>
+<style>
+body{font-family:sans-serif;line-height:1.55;margin:2rem auto;max-width:1600px;padding:0 1rem;background:#fff;color:#1a1a1a}
+section{display:grid;grid-template-columns:minmax(16rem,26rem) minmax(0,1fr);gap:2rem;align-items:start;border-top:1px solid #ddd;padding:1.5rem 0}
+h1,h2,section>h3{grid-column:1/-1;margin:0}
+.note{background:#f4f6fb;border-radius:8px;padding:0 1.1rem}
+.body{overflow-x:auto}
+table{border-collapse:collapse}
+td,th{border:1px solid #ccc;padding:.35rem .6rem;text-align:left;vertical-align:top}
+pre.mermaid{margin:0 0 1rem;text-align:center}
+@media(max-width:900px){section{grid-template-columns:1fr}}
+</style></head><body>
+<section>
 <h1>Proje haritası</h1>
-<p>Kaynak: harita.md. Diyagramlar mermaid.js ile çizilir, internet gerekir.</p>
+<div class="md note">**Bu proje ne yapıyor?** Bilgisayarda dört bacaklı basit yaratıklar kuruyoruz ve onlara yürümeyi öğretmeye çalışıyoruz. Kimse &quot;bacağını şöyle oynat&quot; demiyor. Bunun yerine çok sayıda rastgele yaratık deniyoruz, en iyi yapanları seçiyoruz, onlardan biraz farklı yenilerini üretiyoruz ve bunu defalarca tekrarlıyoruz. Buna evrimsel algoritma denir.
+
+**Bu sayfa nasıl okunur?** Soldaki notlar konuyu günlük dille anlatır, sağda diyagram ya da tablo durur. Sırayla okursan büyük resimden ayrıntıya inersin.</div>
+<div class="md body">
+
+&quot;Neyi, neden, nerede&quot; sorularının tek sayfalık cevabı. Elle yazılan bölümler niyeti anlatır; en alttaki otomatik bölüm kodun şu anki halini gösterir. Düz çizgi: kod var. Kesikli çizgi: henüz yazılmadı (yanında fazı).
+
+</div>
+</section>
+<section>
 <h2>1. Katmanlar</h2>
-<pre class="mermaid">
+<div class="md note">Kodu dört kutuya ayırdık, her kutunun tek bir işi var.
+
+- **Core** işin beyni: yaratığın tarifi ve evrim kuralları. Unity olmadan da çalışır.
+- **Sim** fizik dünyası: tarifi alıp yaratığı kurar ve hareket ettirir.
+- **Runner** deney sorumlusu: neyin kaç kez deneneceğine karar verir.
+- **EditorTools** yalnızca geliştirirken kullanılan yardımcılar.
+
+**Ok ne demek?** &quot;Onu kullanır.&quot; Oklar hep tek yöne gider: Core kimseye bağlı değildir. Bu yüzden fizik tarafını değiştirsek de evrim kuralları bozulmaz.</div>
+<div class="md body">
+
+Ok &quot;şunu kullanır&quot; demektir. Bağımlılık tek yönlüdür; asmdef referansları ters yönü derlemede engeller.
+
+```mermaid
 flowchart TD
     Runner[&quot;Evo.Runner&lt;br/&gt;deneyler, komut satırı, oynatma&quot;] --&gt; Sim[&quot;Evo.Sim&lt;br/&gt;ArticulationBody, elle fizik adımı&quot;]
     Runner --&gt; Core[&quot;Evo.Core&lt;br/&gt;genom, GA, kontrolcü matematiği, fitness&lt;br/&gt;UnityEngine yok&quot;]
@@ -12,10 +44,25 @@ flowchart TD
     Editor[&quot;Evo.EditorTools&lt;br/&gt;yalnızca editör&quot;] -.-&gt; Runner
     Tests[&quot;EditMode testleri&quot;] --&gt; Core
     PlayTests[&quot;PlayMode testleri&quot;] --&gt; Sim
-</pre>
+```
+
+</div>
+</section>
+<section>
 <h2>2. Veri akışı (bir nesil)</h2>
-<pre class="mermaid">
-flowchart LR
+<div class="md note">Bir **nesil**, aynı anda denenen yaratık grubudur. Her nesilde şu döngü döner:
+
+1. Tarifler (genom) hazırlanır.
+2. Her tariften bir yaratık kurulur.
+3. Yaratık 15 saniye hareket eder.
+4. Ne kadar iyi yaptığına puan verilir (fitness).
+5. İyiler seçilir, karıştırılır, biraz değiştirilir ve yeni nesil çıkar.
+
+**Çizgiler:** düz olan yazıldı, kesikli olan henüz yazılmadı. &quot;Faz&quot; hangi aşamada yazılacağını söyler.</div>
+<div class="md body">
+
+```mermaid
+flowchart TD
     Config[&quot;Deney JSON&#x27;u&lt;br/&gt;Faz 3&quot;] -.-&gt; GA
     Rng[&quot;Rng + Seeds&quot;] --&gt; GA
     GA[&quot;GA: seçim, çaprazlama, mutasyon&lt;br/&gt;Faz 2&quot;] -.-&gt; Genome[&quot;Genome&quot;]
@@ -27,9 +74,24 @@ flowchart LR
     Fit -.-&gt;|&quot;puan&quot;| GA
     Fit -.-&gt; Out[&quot;generations.csv, individuals.csv,&lt;br/&gt;best/gen_NNNN.json&lt;br/&gt;Faz 6&quot;]
     Out -.-&gt; Plot[&quot;analysis/: grafik&lt;br/&gt;oynatma: video&lt;br/&gt;Faz 7&quot;]
-</pre>
+```
+
+</div>
+</section>
+<section>
 <h2>3. Genom modeli</h2>
-<pre class="mermaid">
+<div class="md note">**Genom**, bir yaratığın yapım tarifidir; canlılardaki DNA&#x27;ya benzer.
+
+Tarifte iki şey var: **gövde** (parçalar ne kadar uzun ve kalın, bacaklar nereden bağlanıyor) ve **kontrolcü** (eklemler ne zaman, ne kadar oynayacak).
+
+İki tür kontrolcü deneyeceğiz. **Sinüs**, eklemleri sabit bir ritimle sallar. **Sinir ağı**, yaratığın durumuna bakıp karar verir.
+
+Her yaratık dört bacaklıdır; evrim yalnızca ölçüleri ve hareketi değiştirir.</div>
+<div class="md body">
+
+Gövde bir parça ağacıdır (K-14): 1 gövde + 4 bacak x 2 parça = 9 parça, 8 eklem.
+
+```mermaid
 classDiagram
     Genome *-- &quot;9&quot; PartGene : Parts
     Genome *-- &quot;1&quot; ControllerGene : Controller
@@ -39,9 +101,74 @@ classDiagram
     QuadrupedTemplate ..&gt; Genome : boş genom kurar
     GenomeBounds ..&gt; GeneRange : her gene bir aralık
     GenomeBounds ..&gt; QuadrupedTemplate : aralık değerleri
-</pre>
+```
+
+Evrim yalnızca sayıları değiştirir; yapı (parent, yüz, eksen) sabittir. GA genleri düz dizi olarak görür:
+
+| Grup | Gen sayısı | Okuma / yazma | Sınırlar |
+|---|---|---|---|
+| Gövde | 35 = 3 + 8 x 4 bacak | `GetBodyGenes` / `SetBodyGenes` | `GenomeBounds.Body` |
+| Sinüs kontrolcüsü | 25 = frekans + 3 x 8 eklem | `GetControllerGenes` / `SetControllerGenes` | `GenomeBounds.Controller` |
+| Sinir ağı (16 gizli) | 473 = frekans + 472 ağırlık | aynı | aynı |
+
+</div>
+</section>
+<section>
+<h2>4. İzleme: hangi kod hangi varsayımı sınıyor</h2>
+<div class="md note">Proje belgelerinde &quot;bu çalışır&quot; diye varsaydığımız şeyler var. Her **deney** (D1-D6) bunlardan birini sınar.
+
+Tabloyu soldan sağa oku: ne soruyoruz, hangi belge maddesinden geliyor, cevaplamak için ne yazmamız gerekiyor ve ne durumdayız.
+
+Cevap &quot;hayır&quot; çıkarsa bu başarısızlık değildir; belgeyi düzeltmek için bir bulgudur.</div>
+<div class="md body">
+
+Deney sonuçları [bulgular.md](bulgular.md) dosyasına yazılır.
+
+| Deney | Soru | Belge maddesi | Gereken kod | Koşulduğu faz | Durum |
+|---|---|---|---|---|---|
+| D1 | Eklemli yaratık kararlı mı? | TK-01, FR-YF-06 | CreatureBuilder, kararsızlık algılama | 6 | bekliyor |
+| D2 | 100 birey 1 dakikadan kısa sürüyor mu? | NFR-08, TK-05 | Evaluator (şerit ve ayrı sahne) | 6 | bekliyor |
+| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, Evaluator | 6 | `Rng` testli, gerisi yok |
+| D4 | Ayakta duran yaratık evrimleşiyor mu? | H4 (K-05) | GA, ayakta durma fitness&#x27;ı | 7 | bekliyor |
+| D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness&#x27;ı, iki kontrolcü | 8 | bekliyor |
+| D6 | RL, GA&#x27;dan iyi mi? | K-07 | ML-Agents ajanı | 9 | bekliyor |
+
+Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `GenomeTests` ve `GenomeGenesTests`.
+
+</div>
+</section>
+<section>
+<h2>5. Sözlük</h2>
+<div class="md note">Konuşurken kullandığımız kelimeler ve kodda karşılıkları. Bir terimi unutursan buraya dön.</div>
+<div class="md body">
+
+| Terim | Anlamı | Kod |
+|---|---|---|
+| Genom | Bir yaratığın evrimleşen bütün sayıları | `Genome` |
+| Parça geni | Bir gövde parçasının boyutu, bağlantısı, eklemi | `PartGene` |
+| Kontrolcü geni | Eklemleri neyin süreceği: sinüs ya da sinir ağı | `ControllerGene`, `ControllerKind` |
+| Şablon | Sabit dört bacaklı yapı ve gen aralıkları | `QuadrupedTemplate` |
+| Gen sınırı | Mutasyonun dışına çıkamayacağı [min, max] | `GeneRange`, `GenomeBounds` |
+| Tohum | Bütün rastgeleliğin başlangıç değeri | `Rng` (SplitMix64) |
+| Tohum türetme | Deney tohumu + akış numarasından yeni tohum | `Seeds.Derive` |
+| Fitness | Bir genoma verilen puan | Faz 3 |
+| Değerlendirme | Genomu 15 s benzetip ölçmek | Faz 5 |
+
+Kaynaklar `unity/CreatureEvo/Assets/Scripts/` altındadır. Kararların gerekçesi: [kararlar.md](kararlar.md).
+
+</div>
+</section>
+<section>
 <h2>6. Koddan üretilen görünüm</h2>
-<pre class="mermaid">
+<div class="md note">Yukarıdaki bölümler **niyeti** anlatır ve elle yazılır. Bu bölüm **gerçeği** gösterir: bir betik kodu tarayıp şu anda hangi parçaların var olduğunu çizer.
+
+&quot;Henüz tip yok&quot; yazan kutu, o bölümün kodunun henüz yazılmadığı anlamına gelir.</div>
+<div class="md body">
+
+`tools/harita.py` bu iki işaretin arasını doldurur; elle düzenlemeyin.
+
+&lt;!-- auto:begin --&gt;
+```mermaid
 flowchart LR
     subgraph n_Evo_Core[&quot;Evo.Core&quot;]
         n_Evo_CoreEvo_Core[&quot;&lt;b&gt;Evo.Core&lt;/b&gt;&lt;br/&gt;CoreInfo&lt;br/&gt;Rng&lt;br/&gt;Seeds&quot;]
@@ -62,8 +189,33 @@ flowchart LR
     n_Evo_Runner --&gt; n_Evo_Core
     n_Evo_Runner --&gt; n_Evo_Sim
     n_Evo_Sim --&gt; n_Evo_Core
-</pre>
+```
+
+| Assembly | Public tip |
+|---|---|
+| Evo.Core | 12 |
+| Evo.EditorTools | 0 |
+| Evo.Runner | 0 |
+| Evo.Sim | 0 |
+
+| Test assembly | Test dosyası |
+|---|---|
+| Evo.Core.Tests | 4 |
+| Evo.Sim.Tests | 1 |
+&lt;!-- auto:end --&gt;
+</div>
+</section>
 <script type="module">
+import { marked } from "https://cdn.jsdelivr.net/npm/marked@15/lib/marked.esm.js";
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-mermaid.initialize({ startOnLoad: true, deterministicIds: true });
+for (const el of document.querySelectorAll(".md")) el.innerHTML = marked.parse(el.textContent);
+for (const code of document.querySelectorAll("code.language-mermaid")) {
+  const pre = document.createElement("pre");
+  pre.className = "mermaid";
+  pre.textContent = code.textContent;
+  code.parentElement.replaceWith(pre);
+}
+// Timestamp ids can repeat, which draws one diagram into another.
+mermaid.initialize({ startOnLoad: false, deterministicIds: true });
+await mermaid.run();
 </script></body></html>

@@ -1,8 +1,21 @@
 # Proje haritası
 
+> **Bu proje ne yapıyor?** Bilgisayarda dört bacaklı basit yaratıklar kuruyoruz ve onlara yürümeyi öğretmeye çalışıyoruz. Kimse "bacağını şöyle oynat" demiyor. Bunun yerine çok sayıda rastgele yaratık deniyoruz, en iyi yapanları seçiyoruz, onlardan biraz farklı yenilerini üretiyoruz ve bunu defalarca tekrarlıyoruz. Buna evrimsel algoritma denir.
+>
+> **Bu sayfa nasıl okunur?** Soldaki notlar konuyu günlük dille anlatır, sağda diyagram ya da tablo durur. Sırayla okursan büyük resimden ayrıntıya inersin.
+
 "Neyi, neden, nerede" sorularının tek sayfalık cevabı. Elle yazılan bölümler niyeti anlatır; en alttaki otomatik bölüm kodun şu anki halini gösterir. Düz çizgi: kod var. Kesikli çizgi: henüz yazılmadı (yanında fazı).
 
 ## 1. Katmanlar
+
+> Kodu dört kutuya ayırdık, her kutunun tek bir işi var.
+>
+> - **Core** işin beyni: yaratığın tarifi ve evrim kuralları. Unity olmadan da çalışır.
+> - **Sim** fizik dünyası: tarifi alıp yaratığı kurar ve hareket ettirir.
+> - **Runner** deney sorumlusu: neyin kaç kez deneneceğine karar verir.
+> - **EditorTools** yalnızca geliştirirken kullanılan yardımcılar.
+>
+> **Ok ne demek?** "Onu kullanır." Oklar hep tek yöne gider: Core kimseye bağlı değildir. Bu yüzden fizik tarafını değiştirsek de evrim kuralları bozulmaz.
 
 Ok "şunu kullanır" demektir. Bağımlılık tek yönlüdür; asmdef referansları ters yönü derlemede engeller.
 
@@ -18,8 +31,18 @@ flowchart TD
 
 ## 2. Veri akışı (bir nesil)
 
+> Bir **nesil**, aynı anda denenen yaratık grubudur. Her nesilde şu döngü döner:
+>
+> 1. Tarifler (genom) hazırlanır.
+> 2. Her tariften bir yaratık kurulur.
+> 3. Yaratık 15 saniye hareket eder.
+> 4. Ne kadar iyi yaptığına puan verilir (fitness).
+> 5. İyiler seçilir, karıştırılır, biraz değiştirilir ve yeni nesil çıkar.
+>
+> **Çizgiler:** düz olan yazıldı, kesikli olan henüz yazılmadı. "Faz" hangi aşamada yazılacağını söyler.
+
 ```mermaid
-flowchart LR
+flowchart TD
     Config["Deney JSON'u<br/>Faz 3"] -.-> GA
     Rng["Rng + Seeds"] --> GA
     GA["GA: seçim, çaprazlama, mutasyon<br/>Faz 2"] -.-> Genome["Genome"]
@@ -34,6 +57,14 @@ flowchart LR
 ```
 
 ## 3. Genom modeli
+
+> **Genom**, bir yaratığın yapım tarifidir; canlılardaki DNA'ya benzer.
+>
+> Tarifte iki şey var: **gövde** (parçalar ne kadar uzun ve kalın, bacaklar nereden bağlanıyor) ve **kontrolcü** (eklemler ne zaman, ne kadar oynayacak).
+>
+> İki tür kontrolcü deneyeceğiz. **Sinüs**, eklemleri sabit bir ritimle sallar. **Sinir ağı**, yaratığın durumuna bakıp karar verir.
+>
+> Her yaratık dört bacaklıdır; evrim yalnızca ölçüleri ve hareketi değiştirir.
 
 Gövde bir parça ağacıdır (K-14): 1 gövde + 4 bacak x 2 parça = 9 parça, 8 eklem.
 
@@ -59,6 +90,12 @@ Evrim yalnızca sayıları değiştirir; yapı (parent, yüz, eksen) sabittir. G
 
 ## 4. İzleme: hangi kod hangi varsayımı sınıyor
 
+> Proje belgelerinde "bu çalışır" diye varsaydığımız şeyler var. Her **deney** (D1-D6) bunlardan birini sınar.
+>
+> Tabloyu soldan sağa oku: ne soruyoruz, hangi belge maddesinden geliyor, cevaplamak için ne yazmamız gerekiyor ve ne durumdayız.
+>
+> Cevap "hayır" çıkarsa bu başarısızlık değildir; belgeyi düzeltmek için bir bulgudur.
+
 Deney sonuçları [bulgular.md](bulgular.md) dosyasına yazılır.
 
 | Deney | Soru | Belge maddesi | Gereken kod | Koşulduğu faz | Durum |
@@ -73,6 +110,8 @@ Deney sonuçları [bulgular.md](bulgular.md) dosyasına yazılır.
 Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `GenomeTests` ve `GenomeGenesTests`.
 
 ## 5. Sözlük
+
+> Konuşurken kullandığımız kelimeler ve kodda karşılıkları. Bir terimi unutursan buraya dön.
 
 | Terim | Anlamı | Kod |
 |---|---|---|
@@ -89,6 +128,10 @@ Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `G
 Kaynaklar `unity/CreatureEvo/Assets/Scripts/` altındadır. Kararların gerekçesi: [kararlar.md](kararlar.md).
 
 ## 6. Koddan üretilen görünüm
+
+> Yukarıdaki bölümler **niyeti** anlatır ve elle yazılır. Bu bölüm **gerçeği** gösterir: bir betik kodu tarayıp şu anda hangi parçaların var olduğunu çizer.
+>
+> "Henüz tip yok" yazan kutu, o bölümün kodunun henüz yazılmadığı anlamına gelir.
 
 `tools/harita.py` bu iki işaretin arasını doldurur; elle düzenlemeyin.
 

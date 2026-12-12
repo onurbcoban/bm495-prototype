@@ -76,27 +76,63 @@ def replace_section(text, body):
     return f"{head}{BEGIN}\n{body}\n{END}{tail}"
 
 
+STYLE = """
+body{font-family:sans-serif;line-height:1.55;margin:2rem auto;max-width:1600px;padding:0 1rem;background:#fff;color:#1a1a1a}
+section{display:grid;grid-template-columns:minmax(16rem,26rem) minmax(0,1fr);gap:2rem;align-items:start;border-top:1px solid #ddd;padding:1.5rem 0}
+h1,h2,section>h3{grid-column:1/-1;margin:0}
+.note{background:#f4f6fb;border-radius:8px;padding:0 1.1rem}
+.body{overflow-x:auto}
+table{border-collapse:collapse}
+td,th{border:1px solid #ccc;padding:.35rem .6rem;text-align:left;vertical-align:top}
+pre.mermaid{margin:0 0 1rem;text-align:center}
+@media(max-width:900px){section{grid-template-columns:1fr}}
+"""
+
+SCRIPT = """
+import { marked } from "https://cdn.jsdelivr.net/npm/marked@15/lib/marked.esm.js";
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+for (const el of document.querySelectorAll(".md")) el.innerHTML = marked.parse(el.textContent);
+for (const code of document.querySelectorAll("code.language-mermaid")) {
+  const pre = document.createElement("pre");
+  pre.className = "mermaid";
+  pre.textContent = code.textContent;
+  code.parentElement.replaceWith(pre);
+}
+// Timestamp ids can repeat, which draws one diagram into another.
+mermaid.initialize({ startOnLoad: false, deterministicIds: true });
+await mermaid.run();
+"""
+
+
+def block(css, markdown):
+    return f'<div class="md {css}">{html.escape(markdown)}</div>'
+
+
 def page(markdown):
+    """Put each section's quoted note beside the rest of that section."""
     sections = []
-    heading = ""
-    for match in re.finditer(r"^## (.+?)$|^```mermaid\n(.*?)^```", markdown, re.M | re.S):
-        if match[1]:
-            heading = match[1]
-        else:
-            sections.append(f"<h2>{html.escape(heading)}</h2>\n"
-                            f'<pre class="mermaid">\n{html.escape(match[2])}</pre>')
+    for chunk in re.split(r"^(?=## )", markdown, flags=re.M):
+        title, _, rest = chunk.partition("\n")
+        note, body = [], []
+        for line in rest.split("\n"):
+            if line.startswith(">"):
+                note.append(line[1:].removeprefix(" "))
+            else:
+                body.append(line)
+        tag = "h1" if title.startswith("# ") else "h2"
+        sections.append("\n".join([
+            "<section>",
+            f"<{tag}>{html.escape(title.lstrip('# '))}</{tag}>",
+            block("note", "\n".join(note)),
+            block("body", "\n".join(body)),
+            "</section>",
+        ]))
     return "\n".join([
         "<!doctype html>",
         '<html lang="tr"><head><meta charset="utf-8"><title>Proje haritası</title>',
-        "<style>body{font-family:sans-serif;margin:2rem;background:#fff;color:#111}</style></head><body>",
-        "<h1>Proje haritası</h1>",
-        "<p>Kaynak: harita.md. Diyagramlar mermaid.js ile çizilir, internet gerekir.</p>",
+        f"<style>{STYLE}</style></head><body>",
         *sections,
-        '<script type="module">',
-        'import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";',
-        # Timestamp ids can repeat, which draws one diagram into another.
-        "mermaid.initialize({ startOnLoad: true, deterministicIds: true });",
-        "</script></body></html>",
+        f'<script type="module">{SCRIPT}</script></body></html>',
         "",
     ])
 

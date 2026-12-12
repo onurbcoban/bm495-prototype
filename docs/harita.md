@@ -1,0 +1,97 @@
+# Proje haritası
+
+"Neyi, neden, nerede" sorularının tek sayfalık cevabı. Elle yazılan bölümler niyeti anlatır; en alttaki otomatik bölüm kodun şu anki halini gösterir. Düz çizgi: kod var. Kesikli çizgi: henüz yazılmadı (yanında fazı).
+
+## 1. Katmanlar
+
+Ok "şunu kullanır" demektir. Bağımlılık tek yönlüdür; asmdef referansları ters yönü derlemede engeller.
+
+```mermaid
+flowchart TD
+    Runner["Evo.Runner<br/>deneyler, komut satırı, oynatma"] --> Sim["Evo.Sim<br/>ArticulationBody, elle fizik adımı"]
+    Runner --> Core["Evo.Core<br/>genom, GA, kontrolcü matematiği, fitness<br/>UnityEngine yok"]
+    Sim --> Core
+    Editor["Evo.EditorTools<br/>yalnızca editör"] -.-> Runner
+    Tests["EditMode testleri"] --> Core
+    PlayTests["PlayMode testleri"] --> Sim
+```
+
+## 2. Veri akışı (bir nesil)
+
+```mermaid
+flowchart LR
+    Config["Deney JSON'u<br/>Faz 3"] -.-> GA
+    Rng["Rng + Seeds"] --> GA
+    GA["GA: seçim, çaprazlama, mutasyon<br/>Faz 2"] -.-> Genome["Genome"]
+    Genome -.-> Build["CreatureBuilder<br/>Faz 4"]
+    Genome -.-> Ctrl["Sinüs / sinir ağı kontrolcüsü<br/>Faz 2"]
+    Build -.-> Eval["Evaluator: elle fizik adımı<br/>Faz 5"]
+    Ctrl -.->|"hedef açılar"| Eval
+    Eval -.->|"ölçümler"| Fit["Fitness<br/>Faz 3"]
+    Fit -.->|"puan"| GA
+    Fit -.-> Out["generations.csv, individuals.csv,<br/>best/gen_NNNN.json<br/>Faz 6"]
+    Out -.-> Plot["analysis/: grafik<br/>oynatma: video<br/>Faz 7"]
+```
+
+## 3. Genom modeli
+
+Gövde bir parça ağacıdır (K-14): 1 gövde + 4 bacak x 2 parça = 9 parça, 8 eklem.
+
+```mermaid
+classDiagram
+    Genome *-- "9" PartGene : Parts
+    Genome *-- "1" ControllerGene : Controller
+    ControllerGene --> ControllerKind
+    PartGene --> Face : bağlandığı yüz
+    PartGene --> Axis : eklem ekseni
+    QuadrupedTemplate ..> Genome : boş genom kurar
+    GenomeBounds ..> GeneRange : her gene bir aralık
+    GenomeBounds ..> QuadrupedTemplate : aralık değerleri
+```
+
+Evrim yalnızca sayıları değiştirir; yapı (parent, yüz, eksen) sabittir. GA genleri düz dizi olarak görür:
+
+| Grup | Gen sayısı | Okuma / yazma | Sınırlar |
+|---|---|---|---|
+| Gövde | 35 = 3 + 8 x 4 bacak | `GetBodyGenes` / `SetBodyGenes` | `GenomeBounds.Body` |
+| Sinüs kontrolcüsü | 25 = frekans + 3 x 8 eklem | `GetControllerGenes` / `SetControllerGenes` | `GenomeBounds.Controller` |
+| Sinir ağı (16 gizli) | 473 = frekans + 472 ağırlık | aynı | aynı |
+
+## 4. İzleme: hangi kod hangi varsayımı sınıyor
+
+Deney sonuçları [bulgular.md](bulgular.md) dosyasına yazılır.
+
+| Deney | Soru | Belge maddesi | Gereken kod | Koşulduğu faz | Durum |
+|---|---|---|---|---|---|
+| D1 | Eklemli yaratık kararlı mı? | TK-01, FR-YF-06 | CreatureBuilder, kararsızlık algılama | 6 | bekliyor |
+| D2 | 100 birey 1 dakikadan kısa sürüyor mu? | NFR-08, TK-05 | Evaluator (şerit ve ayrı sahne) | 6 | bekliyor |
+| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, Evaluator | 6 | `Rng` testli, gerisi yok |
+| D4 | Ayakta duran yaratık evrimleşiyor mu? | H4 (K-05) | GA, ayakta durma fitness'ı | 7 | bekliyor |
+| D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness'ı, iki kontrolcü | 8 | bekliyor |
+| D6 | RL, GA'dan iyi mi? | K-07 | ML-Agents ajanı | 9 | bekliyor |
+
+Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `GenomeTests` ve `GenomeGenesTests`.
+
+## 5. Sözlük
+
+| Terim | Anlamı | Kod |
+|---|---|---|
+| Genom | Bir yaratığın evrimleşen bütün sayıları | `Genome` |
+| Parça geni | Bir gövde parçasının boyutu, bağlantısı, eklemi | `PartGene` |
+| Kontrolcü geni | Eklemleri neyin süreceği: sinüs ya da sinir ağı | `ControllerGene`, `ControllerKind` |
+| Şablon | Sabit dört bacaklı yapı ve gen aralıkları | `QuadrupedTemplate` |
+| Gen sınırı | Mutasyonun dışına çıkamayacağı [min, max] | `GeneRange`, `GenomeBounds` |
+| Tohum | Bütün rastgeleliğin başlangıç değeri | `Rng` (SplitMix64) |
+| Tohum türetme | Deney tohumu + akış numarasından yeni tohum | `Seeds.Derive` |
+| Fitness | Bir genoma verilen puan | Faz 3 |
+| Değerlendirme | Genomu 15 s benzetip ölçmek | Faz 5 |
+
+Kaynaklar `unity/CreatureEvo/Assets/Scripts/` altındadır. Kararların gerekçesi: [kararlar.md](kararlar.md).
+
+## 6. Koddan üretilen görünüm
+
+`tools/harita.py` bu iki işaretin arasını doldurur; elle düzenlemeyin.
+
+<!-- auto:begin -->
+_Henüz üretilmedi._
+<!-- auto:end -->

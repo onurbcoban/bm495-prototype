@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Proje haritası</title>
+<style>body{font-family:sans-serif;margin:2rem;background:#fff;color:#111}</style></head><body>
+<h1>Proje haritası</h1>
+<p>Kaynak: harita.md. Diyagramlar mermaid.js ile çizilir, internet gerekir.</p>
+<h2>1. Katmanlar</h2>
+<pre class="mermaid">
+flowchart TD
+    Runner[&quot;Evo.Runner&lt;br/&gt;deneyler, komut satırı, oynatma&quot;] --&gt; Sim[&quot;Evo.Sim&lt;br/&gt;ArticulationBody, elle fizik adımı&quot;]
+    Runner --&gt; Core[&quot;Evo.Core&lt;br/&gt;genom, GA, kontrolcü matematiği, fitness&lt;br/&gt;UnityEngine yok&quot;]
+    Sim --&gt; Core
+    Editor[&quot;Evo.EditorTools&lt;br/&gt;yalnızca editör&quot;] -.-&gt; Runner
+    Tests[&quot;EditMode testleri&quot;] --&gt; Core
+    PlayTests[&quot;PlayMode testleri&quot;] --&gt; Sim
+</pre>
+<h2>2. Veri akışı (bir nesil)</h2>
+<pre class="mermaid">
+flowchart LR
+    Config[&quot;Deney JSON&#x27;u&lt;br/&gt;Faz 3&quot;] -.-&gt; GA
+    Rng[&quot;Rng + Seeds&quot;] --&gt; GA
+    GA[&quot;GA: seçim, çaprazlama, mutasyon&lt;br/&gt;Faz 2&quot;] -.-&gt; Genome[&quot;Genome&quot;]
+    Genome -.-&gt; Build[&quot;CreatureBuilder&lt;br/&gt;Faz 4&quot;]
+    Genome -.-&gt; Ctrl[&quot;Sinüs / sinir ağı kontrolcüsü&lt;br/&gt;Faz 2&quot;]
+    Build -.-&gt; Eval[&quot;Evaluator: elle fizik adımı&lt;br/&gt;Faz 5&quot;]
+    Ctrl -.-&gt;|&quot;hedef açılar&quot;| Eval
+    Eval -.-&gt;|&quot;ölçümler&quot;| Fit[&quot;Fitness&lt;br/&gt;Faz 3&quot;]
+    Fit -.-&gt;|&quot;puan&quot;| GA
+    Fit -.-&gt; Out[&quot;generations.csv, individuals.csv,&lt;br/&gt;best/gen_NNNN.json&lt;br/&gt;Faz 6&quot;]
+    Out -.-&gt; Plot[&quot;analysis/: grafik&lt;br/&gt;oynatma: video&lt;br/&gt;Faz 7&quot;]
+</pre>
+<h2>3. Genom modeli</h2>
+<pre class="mermaid">
+classDiagram
+    Genome *-- &quot;9&quot; PartGene : Parts
+    Genome *-- &quot;1&quot; ControllerGene : Controller
+    ControllerGene --&gt; ControllerKind
+    PartGene --&gt; Face : bağlandığı yüz
+    PartGene --&gt; Axis : eklem ekseni
+    QuadrupedTemplate ..&gt; Genome : boş genom kurar
+    GenomeBounds ..&gt; GeneRange : her gene bir aralık
+    GenomeBounds ..&gt; QuadrupedTemplate : aralık değerleri
+</pre>
+<h2>6. Koddan üretilen görünüm</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph n_Evo_Core[&quot;Evo.Core&quot;]
+        n_Evo_CoreEvo_Core[&quot;&lt;b&gt;Evo.Core&lt;/b&gt;&lt;br/&gt;CoreInfo&lt;br/&gt;Rng&lt;br/&gt;Seeds&quot;]
+        n_Evo_CoreEvo_Core_Genomes[&quot;&lt;b&gt;Evo.Core.Genomes&lt;/b&gt;&lt;br/&gt;Axis&lt;br/&gt;ControllerGene&lt;br/&gt;ControllerKind&lt;br/&gt;Face&lt;br/&gt;GeneRange&lt;br/&gt;Genome&lt;br/&gt;GenomeBounds&lt;br/&gt;PartGene&lt;br/&gt;QuadrupedTemplate&quot;]
+    end
+    subgraph n_Evo_EditorTools[&quot;Evo.EditorTools&quot;]
+        n_Evo_EditorTools_empty[&quot;henüz tip yok&quot;]
+    end
+    subgraph n_Evo_Runner[&quot;Evo.Runner&quot;]
+        n_Evo_Runner_empty[&quot;henüz tip yok&quot;]
+    end
+    subgraph n_Evo_Sim[&quot;Evo.Sim&quot;]
+        n_Evo_Sim_empty[&quot;henüz tip yok&quot;]
+    end
+    n_Evo_EditorTools --&gt; n_Evo_Core
+    n_Evo_EditorTools --&gt; n_Evo_Sim
+    n_Evo_EditorTools --&gt; n_Evo_Runner
+    n_Evo_Runner --&gt; n_Evo_Core
+    n_Evo_Runner --&gt; n_Evo_Sim
+    n_Evo_Sim --&gt; n_Evo_Core
+</pre>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, deterministicIds: true });
+</script></body></html>

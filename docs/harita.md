@@ -93,5 +93,38 @@ Kaynaklar `unity/CreatureEvo/Assets/Scripts/` altındadır. Kararların gerekçe
 `tools/harita.py` bu iki işaretin arasını doldurur; elle düzenlemeyin.
 
 <!-- auto:begin -->
-_Henüz üretilmedi._
+```mermaid
+flowchart LR
+    subgraph n_Evo_Core["Evo.Core"]
+        n_Evo_CoreEvo_Core["<b>Evo.Core</b><br/>CoreInfo<br/>Rng<br/>Seeds"]
+        n_Evo_CoreEvo_Core_Genomes["<b>Evo.Core.Genomes</b><br/>Axis<br/>ControllerGene<br/>ControllerKind<br/>Face<br/>GeneRange<br/>Genome<br/>GenomeBounds<br/>PartGene<br/>QuadrupedTemplate"]
+    end
+    subgraph n_Evo_EditorTools["Evo.EditorTools"]
+        n_Evo_EditorTools_empty["henüz tip yok"]
+    end
+    subgraph n_Evo_Runner["Evo.Runner"]
+        n_Evo_Runner_empty["henüz tip yok"]
+    end
+    subgraph n_Evo_Sim["Evo.Sim"]
+        n_Evo_Sim_empty["henüz tip yok"]
+    end
+    n_Evo_EditorTools --> n_Evo_Core
+    n_Evo_EditorTools --> n_Evo_Sim
+    n_Evo_EditorTools --> n_Evo_Runner
+    n_Evo_Runner --> n_Evo_Core
+    n_Evo_Runner --> n_Evo_Sim
+    n_Evo_Sim --> n_Evo_Core
+```
+
+| Assembly | Public tip |
+|---|---|
+| Evo.Core | 12 |
+| Evo.EditorTools | 0 |
+| Evo.Runner | 0 |
+| Evo.Sim | 0 |
+
+| Test assembly | Test dosyası |
+|---|---|
+| Evo.Core.Tests | 4 |
+| Evo.Sim.Tests | 1 |
 <!-- auto:end -->

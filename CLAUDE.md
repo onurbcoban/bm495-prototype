@@ -6,6 +6,7 @@ Goal: test the assumptions in the project's SRS/SDD with experiments D1-D6 and p
 - Design: `docs/superpowers/specs/2026-12-06-prototip-design.md`
 - Plans: `docs/superpowers/plans/00-genel-plan.md` (phases + status), one file per phase
 - Findings: `docs/bulgular.md`. Decisions: `docs/kararlar.md`
+- Project map: `docs/harita.md` (manual sections + generated section), viewable as `docs/harita.html`
 
 ## Commands
 
@@ -17,6 +18,11 @@ Unity editor: `C:/Users/onurb/Desktop/Unity/6000.6.12f1/Editor/Unity.exe` (`$UNI
 ```
 
 Run from the repo root. `-testResults` must be absolute: Unity resolves a relative path against the project folder. Exit code 0 = pass, 2 = test failures. Read only the result summary (`<test-run ... result= total= passed= failed=>`) and the failing cases, never the whole XML or log.
+
+```bash
+python tools/harita.py           # regenerate the map and its HTML page
+python tools/harita.py --check   # exit 1 if the generated section is behind the code
+```
 
 ## Architecture rules
 
@@ -39,6 +45,7 @@ Run from the repo root. `-testResults` must be absolute: Unity resolves a relati
 - When a decision changes or a new one is made, add an entry to `docs/kararlar.md` (date, decision, reason, alternatives).
 - Record experiment results in `docs/bulgular.md` (assumption, method, result, impact on SRS/SDD).
 - Ask before adding any Unity package, NuGet/precompiled DLL, Python library or Python version.
+- After a step that adds or removes a public type or changes an asmdef, run `python tools/harita.py`. Update the map's manual sections (traceability table, glossary) when a step changes what they describe.
 - After each step, update "Son durum" in `00-genel-plan.md`. When a phase ends, also update its row in the phase table; write the next phase file only then.
 
 ## Do not read (token budget)

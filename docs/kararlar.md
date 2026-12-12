@@ -91,3 +91,9 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** `Genome` bir `PartGene` listesi ve bir `ControllerGene` tutar; GA için genleri sabit sırayla düz dizi olarak verir. Genom dosyası SDD Ek A'daki `parts` biçiminde yazılır; tasarım belgesindeki `body[]`/`ctrl[]` alanlarının yerini alır. Açılar radyandır.
 - **Neden:** SDD TK-06 (kesin karar) ağaç yapısını istiyor; prototip SDD'nin ayrıntılı tasarımını da sınamalı.
 - **Alternatifler:** İki düz `float` dizisi (daha az kod, ama SDD'den sapar).
+
+## K-15: Proje haritası: nedeni elle, yapısı betikle (2026-12-12)
+
+- **Karar:** `docs/harita.md` katmanları, veri akışını, genom modelini, deney izleme tablosunu ve sözlüğü elle anlatır. `tools/harita.py` (yalnız standart kütüphane) asmdef ve `.cs` dosyalarından otomatik bölümü ve `docs/harita.html` sayfasını üretir; `--check` otomatik bölüm eskiyse hata verir.
+- **Neden:** Proje büyümeden görsel ve analitik bir bakış gerekiyor; anlık çizimler eskir, koddan üretilen bölüm eskidiğini söyler.
+- **Alternatifler:** Yalnızca graphify (kalıcı değil, neden bilgisini tutmaz), Doxygen (yeni bağımlılık), yalnızca elle diyagram.

@@ -107,7 +107,7 @@ Deney sonuçları [bulgular.md](bulgular.md) dosyasına yazılır.
 | D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness'ı, iki kontrolcü | 8 | bekliyor |
 | D6 | RL, GA'dan iyi mi? | K-07 | ML-Agents ajanı | 9 | bekliyor |
 
-Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `GenomeTests` ve `GenomeGenesTests`.
+Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `GenomeTests`, `GenomeGenesTests` ve `GenomeFactoryTests`.
 
 ## 5. Sözlük
 
@@ -119,6 +119,7 @@ Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `G
 | Parça geni | Bir gövde parçasının boyutu, bağlantısı, eklemi | `PartGene` |
 | Kontrolcü geni | Eklemleri neyin süreceği: sinüs ya da sinir ağı | `ControllerGene`, `ControllerKind` |
 | Şablon | Sabit dört bacaklı yapı ve gen aralıkları | `QuadrupedTemplate` |
+| Genom üretimi | Tohumdan rastgele genom ya da elle ayarlanmış referans yaratık | `GenomeFactory` |
 | Gen sınırı | Mutasyonun dışına çıkamayacağı [min, max] | `GeneRange`, `GenomeBounds` |
 | Tohum | Bütün rastgeleliğin başlangıç değeri | `Rng` (SplitMix64) |
 | Tohum türetme | Deney tohumu + akış numarasından yeni tohum | `Seeds.Derive` |
@@ -140,7 +141,7 @@ Kaynaklar `unity/CreatureEvo/Assets/Scripts/` altındadır. Kararların gerekçe
 flowchart LR
     subgraph n_Evo_Core["Evo.Core"]
         n_Evo_CoreEvo_Core["<b>Evo.Core</b><br/>CoreInfo<br/>Rng<br/>Seeds"]
-        n_Evo_CoreEvo_Core_Genomes["<b>Evo.Core.Genomes</b><br/>Axis<br/>ControllerGene<br/>ControllerKind<br/>Face<br/>GeneRange<br/>Genome<br/>GenomeBounds<br/>PartGene<br/>QuadrupedTemplate"]
+        n_Evo_CoreEvo_Core_Genomes["<b>Evo.Core.Genomes</b><br/>Axis<br/>ControllerGene<br/>ControllerKind<br/>Face<br/>GeneRange<br/>Genome<br/>GenomeBounds<br/>GenomeFactory<br/>PartGene<br/>QuadrupedTemplate"]
     end
     subgraph n_Evo_EditorTools["Evo.EditorTools"]
         n_Evo_EditorTools_empty["henüz tip yok"]
@@ -161,13 +162,13 @@ flowchart LR
 
 | Assembly | Public tip |
 |---|---|
-| Evo.Core | 12 |
+| Evo.Core | 13 |
 | Evo.EditorTools | 0 |
 | Evo.Runner | 0 |
 | Evo.Sim | 0 |
 
 | Test assembly | Test dosyası |
 |---|---|
-| Evo.Core.Tests | 4 |
+| Evo.Core.Tests | 5 |
 | Evo.Sim.Tests | 1 |
 <!-- auto:end -->

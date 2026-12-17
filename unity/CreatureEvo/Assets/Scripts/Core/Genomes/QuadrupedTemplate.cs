@@ -22,6 +22,20 @@ namespace Evo.Core.Genomes
         public static readonly GeneRange Offset = new GeneRange(-1f, 1f);
         public static readonly GeneRange Weight = new GeneRange(-3f, 3f);
 
+        // Hand-tuned reference creature.
+        public const float ReferenceTorsoX = 0.4f;
+        public const float ReferenceTorsoY = 0.15f;
+        public const float ReferenceTorsoZ = 0.3f;
+        public const float ReferenceAttach = 0.4f;
+        public const float ReferenceLegLength = 0.25f;
+        public const float ReferenceUpperThickness = 0.08f;
+        public const float ReferenceLowerThickness = 0.06f;
+        public const float ReferenceJointLimit = 0.785f;
+        public const float ReferenceFrequency = 1f;
+        public const float ReferenceHipAmplitude = 0.6f;
+        public const float ReferenceKneeAmplitude = 0.4f;
+        public const float ReferenceKneeLag = (float)(System.Math.PI / 2);
+
         public static int UpperPart(int leg) => 1 + 2 * leg;
 
         public static int LowerPart(int leg) => 2 + 2 * leg;

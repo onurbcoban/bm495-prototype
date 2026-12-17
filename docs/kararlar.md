@@ -97,3 +97,9 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** `docs/harita.md` katmanları, veri akışını, genom modelini, deney izleme tablosunu ve sözlüğü elle anlatır. `tools/harita.py` (yalnız standart kütüphane) asmdef ve `.cs` dosyalarından otomatik bölümü ve `docs/harita.html` sayfasını üretir; `--check` otomatik bölüm eskiyse hata verir.
 - **Neden:** Proje büyümeden görsel ve analitik bir bakış gerekiyor; anlık çizimler eskir, koddan üretilen bölüm eskidiğini söyler.
 - **Alternatifler:** Yalnızca graphify (kalıcı değil, neden bilgisini tutmaz), Doxygen (yeni bağımlılık), yalnızca elle diyagram.
+
+## K-16: Sinir ağı çıkışı ve saat girdileri (2026-12-17)
+
+- **Karar:** Ağın [−1; 1] çıkışı eklemin açı sınırıyla çarpılır (hedef = `limit · çıkış`). Saat girdileri sin/cos(2π·`freq`·t) kontrolcünün içinde üretilir; fizik katmanı yalnızca 18 algılayıcı değeri verir.
+- **Neden:** Belge ölçeklemeyi söylemiyor; bu, sinüs kontrolcüsüyle aynı hedef aralığını verir. `freq` genomda olduğu için saati fizik katmanının bilmesi gerekmez.
+- **Alternatifler:** Çıkışı sabit bir açıyla çarpmak; 20 girdinin tamamını fizik katmanında doldurmak.

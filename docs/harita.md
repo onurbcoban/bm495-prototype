@@ -141,6 +141,7 @@ Kaynaklar `unity/CreatureEvo/Assets/Scripts/` altındadır. Kararların gerekçe
 flowchart LR
     subgraph n_Evo_Core["Evo.Core"]
         n_Evo_CoreEvo_Core["<b>Evo.Core</b><br/>CoreInfo<br/>Rng<br/>Seeds"]
+        n_Evo_CoreEvo_Core_Controllers["<b>Evo.Core.Controllers</b><br/>IController<br/>SineController"]
         n_Evo_CoreEvo_Core_Genomes["<b>Evo.Core.Genomes</b><br/>Axis<br/>ControllerGene<br/>ControllerKind<br/>Face<br/>GeneRange<br/>Genome<br/>GenomeBounds<br/>GenomeFactory<br/>PartGene<br/>QuadrupedTemplate"]
     end
     subgraph n_Evo_EditorTools["Evo.EditorTools"]
@@ -162,13 +163,13 @@ flowchart LR
 
 | Assembly | Public tip |
 |---|---|
-| Evo.Core | 13 |
+| Evo.Core | 15 |
 | Evo.EditorTools | 0 |
 | Evo.Runner | 0 |
 | Evo.Sim | 0 |
 
 | Test assembly | Test dosyası |
 |---|---|
-| Evo.Core.Tests | 5 |
+| Evo.Core.Tests | 6 |
 | Evo.Sim.Tests | 1 |
 <!-- auto:end -->

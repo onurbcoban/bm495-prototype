@@ -6,6 +6,8 @@ namespace Evo.Core.Genomes
         public const int JointCount = 2 * LegCount;
         public const int PartCount = JointCount + 1;
         public const int NetInputCount = 20;
+        // The last two network inputs are the clock, which the controller derives itself.
+        public const int SensorCount = NetInputCount - 2;
         public const int BodyGeneCount = 3 + 8 * LegCount;
 
         public static readonly GeneRange TorsoX = new GeneRange(0.2f, 0.6f);

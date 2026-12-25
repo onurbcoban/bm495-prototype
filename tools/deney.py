@@ -39,10 +39,13 @@ def configs(name, solver_iterations=None):
     """Return the experiment configs of a set, in run order. d1 sweeps the iterations itself."""
     result = []
     if name == "d1":
-        for n in (6, 12, 30, 60):
+        # 255 is Unity's maximum: the reference that the smaller counts are compared with.
+        for n in (6, 12, 30, 60, 255):
             # Copies of the reference need separate lanes: at spacing 0 they would all give the same result.
             result.append(experiment(f"d1-ref-it{n}", "lanes20", n, start_from_reference=True))
             result += [experiment(f"d1-rnd-it{n}", "lanes0", n, seed, population_size=1000) for seed in SEEDS]
+            # The same genomes as seed 1 above: how much a change of position alone changes the results.
+            result.append(experiment(f"d1-lane-it{n}", "lanes20", n, population_size=1000))
     elif name == "d2":
         for placement in PLACEMENTS:
             for k in (1, 10, 25, 50, 100):

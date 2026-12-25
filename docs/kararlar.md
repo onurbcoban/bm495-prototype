@@ -185,3 +185,9 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Neden:** Tasarım belgesi bunu tanımlamıyor. Yalnızca ayaklara bakılsaydı sırtüstü düşen yaratık hem devrik hem havada sayılır, iki kez cezalanırdı.
 - **Alternatifler:** Hiçbir ayağın zemine değmemesi.
 - **SRS/SDD'ye etkisi:** SDD'nin kendi tanımı kontrol edilmedi; farklıysa ya da yoksa belgeye bu tanım yazılmalı.
+
+## K-29: Her adımı yeni bir `coder` yazar (2026-12-25)
+
+- **Karar:** Her adım yeni bir `coder` ajanıyla başlar; o adımın düzeltmeleri aynı ajana geri gönderilir. Denetim düzeltmelerinin tümünü tek bir yeni `coder` yazar; adımlara bölünürlerse her adım yine yeni ajanla başlar.
+- **Neden:** Adımın tasarımı faz dosyasındadır. Yeni ajan plandaki eksiği görünür kılar, önceki adımların çıktısını ve varsayımlarını taşımaz. Düzeltmede ise kodu yazan ajan bağlamı zaten bilir.
+- **Alternatifler:** Faz boyunca tek `coder` (bağlam uzar, eksik plan fark edilmez). Her düzeltmede yeni ajan (aynı dosyalar baştan okunur).

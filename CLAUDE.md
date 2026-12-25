@@ -46,7 +46,7 @@ python tools/harita.py --check   # exit 1 if the generated section is behind the
 - These always stop the work, also in the middle of a phase: a new package or dependency, a decision that affects scope or the SRS/SDD, or a test still failing after two attempts. Ask, wait for the user's answer, and do not pick a default and continue. Ask for nothing else.
 - Roles (K-19):
   - The main session (Opus 5.6) is the architect: it writes interface, behaviour, edge cases and test list into the phase file before any code.
-  - The `coder` agent (Sonnet 5.6) implements the step, tests first. The main session writes code itself only for fixes of a few lines.
+  - The `coder` agent (Sonnet 5.6) implements the step, tests first. Start a new `coder` for each step; send corrections to that step back to the same one (SendMessage). One new `coder` takes all audit fixes, unless they are split into steps. The main session writes code itself only for fixes of a few lines.
   - The main session reviews the diff and reruns the tests itself; the coder's report is not evidence. Then it commits.
   - At the end of a phase the `phase-auditor` agent (Opus 5.6, fresh context) tests the phase from the specification. Give it only spec sections and public signatures: no opinions, no earlier results. The main session classifies each finding (code bug, unclear spec, wrong test) and designs the fixes in the phase file; they are then coded, reviewed and committed like any other step. The phase closes only when code bugs are fixed.
   - After the audit fixes are committed, the `teacher` agent (Sonnet 5.6) writes the phase's teaching files. The main session checks their numbers, paths and claims against the code.

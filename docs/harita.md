@@ -170,7 +170,7 @@ flowchart LR
         n_Evo_Runner_empty["henüz tip yok"]
     end
     subgraph n_Evo_Sim["Evo.Sim"]
-        n_Evo_Sim_empty["henüz tip yok"]
+        n_Evo_SimEvo_Sim["<b>Evo.Sim</b><br/>Creature<br/>CreatureBuilder"]
     end
     n_Evo_EditorTools --> n_Evo_Core
     n_Evo_EditorTools --> n_Evo_Sim
@@ -185,10 +185,10 @@ flowchart LR
 | Evo.Core | 34 |
 | Evo.EditorTools | 0 |
 | Evo.Runner | 0 |
-| Evo.Sim | 0 |
+| Evo.Sim | 2 |
 
 | Test assembly | Test dosyası |
 |---|---|
 | Evo.Core.Tests | 24 |
-| Evo.Sim.Tests | 1 |
+| Evo.Sim.Tests | 3 |
 <!-- auto:end -->

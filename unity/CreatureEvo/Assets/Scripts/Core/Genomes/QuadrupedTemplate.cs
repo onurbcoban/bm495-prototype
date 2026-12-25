@@ -10,6 +10,9 @@ namespace Evo.Core.Genomes
         public const int SensorCount = NetInputCount - 2;
         public const int BodyGeneCount = 3 + 8 * LegCount;
 
+        public const float Density = 1000f;
+        public const float SpawnClearance = 0.01f;
+
         public static readonly GeneRange TorsoX = new GeneRange(0.2f, 0.6f);
         public static readonly GeneRange TorsoY = new GeneRange(0.1f, 0.3f);
         public static readonly GeneRange TorsoZ = new GeneRange(0.2f, 0.6f);

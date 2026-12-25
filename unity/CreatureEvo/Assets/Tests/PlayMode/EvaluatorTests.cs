@@ -232,6 +232,17 @@ namespace Evo.Sim.Tests
             Assert.AreEqual(before, SceneManager.sceneCount);
         }
 
+        [UnityTest]
+        public IEnumerator Disposing_again_after_the_scenes_are_gone_is_harmless()
+        {
+            var evaluator = new Evaluator(new SimSettings { GroupSize = 1 }, new FitnessSettings());
+            evaluator.Dispose();
+            for (int frame = 0; frame < 10; frame++)
+                yield return null;
+
+            Assert.DoesNotThrow(evaluator.Dispose);
+        }
+
         private static Measurement[] Evaluate(IReadOnlyList<Genome> genomes, int groupSize,
             FitnessSettings fitness = null, Placement placement = Placement.Lanes,
             double maxSpeed = 50, double laneSpacing = 20)

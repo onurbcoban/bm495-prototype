@@ -1,9 +1,11 @@
+using System.Collections;
 using Evo.Core;
 using Evo.Core.Config;
 using Evo.Core.Genomes;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
 
 namespace Evo.Sim.Tests
 {
@@ -161,6 +163,21 @@ namespace Evo.Sim.Tests
                 creature?.Destroy();
                 SceneManager.UnloadSceneAsync(scene);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator Given_an_unloaded_scene_building_fails_and_leaves_nothing()
+        {
+            Scene scene = SceneManager.CreateScene("UnloadedBuilderTest",
+                new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            SceneManager.UnloadSceneAsync(scene);
+            for (int frame = 0; frame < 10; frame++)
+                yield return null;
+            int before = SceneManager.GetActiveScene().rootCount;
+
+            Assert.Catch(() => CreatureBuilder.Build(GenomeFactory.Reference(), new SimSettings(), Vector3.zero, scene));
+
+            Assert.AreEqual(before, SceneManager.GetActiveScene().rootCount);
         }
     }
 }

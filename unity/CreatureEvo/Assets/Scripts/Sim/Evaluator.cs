@@ -46,7 +46,9 @@ namespace Evo.Sim
         public void Dispose()
         {
             foreach (Scene scene in _scenes)
-                SceneManager.UnloadSceneAsync(scene);
+                // An earlier Dispose or a scene change may already have unloaded it.
+                if (scene.IsValid())
+                    SceneManager.UnloadSceneAsync(scene);
         }
 
         private void AddGround(Scene scene)

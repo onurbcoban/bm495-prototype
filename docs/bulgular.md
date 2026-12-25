@@ -15,6 +15,10 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
   - Simetri diz sapmasıyla bozulunca yön ortaya çıkıyor: bütün dizlerde `offset` −0,2 iken +1,52 m, +0,2 iken −0,76 m (en büyük eğim 13°). ±0,4 ve ±0,6'da işaret aynı kalıyor ama yaratık devriliyor.
   - **Sonuç çözücü yineleme sayısına çok duyarlı:** referans, varsayılan 6 yinelemede ayakta kalıyor (5,7°); 12, 30 ve 60'ta devriliyor (en büyük eğim 107–180°). Her ayar tek yaratıkla bir kez denendi, geçici bir testle; test depoda yok.
   - Çarpışma dışlanmasaydı iç içe başlayan bacaklar 12 rad'ı aşan açılara savruluyordu (K-27).
+- **Ön ölçüm (Faz 6a, 2026-12-25; asıl deney Faz 6b'de):** 100 rastgele sinüs genomu, aralık 0, erken durdurma kapalı, build, Ryzen 5 5600.
+  - 6, 12, 30, 60 ve 255 yinelemede hiçbiri kararsız olmadı; bir süre devrilenler 92 ile 96 arasında.
+  - Yineleme sayısı 100 genomun hepsinin sonucunu değiştiriyor. Bir neslin süresi 6'da 2,5 s, 12'de 2,7 s, 30'da 3,0 s, 60'ta 3,7 s, 255'te 9,2 s.
+  - Unity, kapalı bir gövdeye atanan `solverIterations` ve `sleepThreshold` değerlerini hata vermeden yok sayıyor. Faz 4'ün uyku ayarı bu yüzden hiç uygulanmamıştı; düzeltilince 100 genomun toplam ilerlemesi değişmedi, yani önceki ölçümler geçerli.
 
 ## D2: Değerlendirme hızı
 
@@ -50,6 +54,10 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
   - Bütün yaratıklar tek sahnede aynı noktaya konunca (aralık 0; birbirleriyle çarpışmıyorlar, K-27) sonuç ayrı sahnelerle bit düzeyinde aynı ve yaklaşık üç kat hızlı.
   - Biten ya da kararsız olan komşu kimsenin sonucunu değiştirmiyor.
   - Nedeni büyük olasılıkla `float` yuvarlaması: konumun son basamağı z büyüdükçe kabalaşıyor, temaslı hareket küçük farkı büyütüyor. Sınanmadı.
+- **Ön ölçüm (Faz 6a, 2026-12-25; asıl deney Faz 6b'de):** Aynı makine.
+  - Editör ve build aynı sonucu veriyor: 100 rastgele genomda, 6, 12 ve 60 yinelemede ilk genomun ve toplamın Δx'i bütün basamaklarda aynı.
+  - 100 birey × 10 nesillik deney, üç tohumun her biriyle iki ayrı süreçte koşuldu: dosyalar süre sütunu dışında bayt bayt aynı.
+  - Referans yaratık tek başına, aralık 0'da, ayrı sahnede ve 0. şeritte aynı sonucu veriyor (Δx −0,696 m).
 
 ## D4: Ayakta durma (H4)
 

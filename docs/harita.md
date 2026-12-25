@@ -45,14 +45,16 @@ flowchart TD
 flowchart TD
     Config["Deney JSON'u<br/>Faz 3"] -.-> GA
     Rng["Rng + Seeds"] --> GA
-    GA["GA: seçim, çaprazlama, mutasyon<br/>Faz 2"] -.-> Genome["Genome"]
+    GA["GeneticAlgorithm: seçim,<br/>çaprazlama, mutasyon"] --> Genome["Genome"]
     Genome -.-> Build["CreatureBuilder<br/>Faz 4"]
-    Genome -.-> Ctrl["Sinüs / sinir ağı kontrolcüsü<br/>Faz 2"]
+    Genome --> Ctrl["Sinüs / sinir ağı kontrolcüsü"]
     Build -.-> Eval["Evaluator: elle fizik adımı<br/>Faz 5"]
     Ctrl -.->|"hedef açılar"| Eval
     Eval -.->|"ölçümler"| Fit["Fitness<br/>Faz 3"]
     Fit -.->|"puan"| GA
-    Fit -.-> Out["generations.csv, individuals.csv,<br/>best/gen_NNNN.json<br/>Faz 6"]
+    Fit -.->|"puan"| Stats["GenerationStats, Diversity"]
+    Fit -.-> Out["generations.csv, individuals.csv,<br/>best/gen_NNNN.json<br/>Faz 3, Faz 6"]
+    Stats -.-> Out
     Out -.-> Plot["analysis/: grafik<br/>oynatma: video<br/>Faz 7"]
 ```
 
@@ -102,10 +104,10 @@ Deney sonuçları [bulgular.md](bulgular.md) dosyasına yazılır.
 |---|---|---|---|---|---|
 | D1 | Eklemli yaratık kararlı mı? | TK-01, FR-YF-06 | CreatureBuilder, kararsızlık algılama | 6 | bekliyor |
 | D2 | 100 birey 1 dakikadan kısa sürüyor mu? | NFR-08, TK-05 | Evaluator (şerit ve ayrı sahne) | 6 | bekliyor |
-| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, Evaluator | 6 | `Rng` testli, gerisi yok |
-| D4 | Ayakta duran yaratık evrimleşiyor mu? | H4 (K-05) | GA, ayakta durma fitness'ı | 7 | bekliyor |
-| D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness'ı, iki kontrolcü | 8 | bekliyor |
-| D6 | RL, GA'dan iyi mi? | K-07 | ML-Agents ajanı | 9 | bekliyor |
+| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, Evaluator | 6 | `Rng` ve nesil döngüsü testli, fizik yok |
+| D4 | Ayakta duran yaratık evrimleşiyor mu? | H4 (K-05) | GA, ayakta durma fitness'ı | 7 | zaman kalırsa (K-20); GA testli |
+| D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness'ı, iki kontrolcü | 8 | GA ve kontrolcüler testli; sinüs kesin, sinir ağı zaman kalırsa (K-20) |
+| D6 | RL, GA'dan iyi mi? | K-07 | ML-Agents ajanı | 9 | bahara ertelendi (K-20) |
 
 Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `GenomeTests`, `GenomeGenesTests` ve `GenomeFactoryTests`.
 
@@ -123,6 +125,13 @@ Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `G
 | Gen sınırı | Mutasyonun dışına çıkamayacağı [min, max] | `GeneRange`, `GenomeBounds` |
 | Tohum | Bütün rastgeleliğin başlangıç değeri | `Rng` (SplitMix64) |
 | Tohum türetme | Deney tohumu + akış numarasından yeni tohum | `Seeds.Derive` |
+| Kontrolcü | Zamana (sinir ağında duyulara da) bakıp eklem hedef açılarını hesaplar | `IController`, `SineController`, `NeuralController`, `ControllerFactory` |
+| Turnuva | Rastgele birkaç bireyden en iyisini seçmek | `Operators.Tournament` |
+| Çaprazlama | Çocuğun her genini iki ebeveynden birinden almak | `Operators.Crossover` |
+| Mutasyon | Genlere küçük rastgele değişiklik eklemek | `Operators.Mutate`, `MutationSettings` |
+| Elitizm | En iyi bireyleri değiştirmeden sonraki nesle aktarmak | `GeneticAlgorithm`, `GaSettings.EliteCount` |
+| Çeşitlilik | Popülasyondaki bireylerin birbirinden ne kadar farklı olduğu (0 = hepsi aynı) | `Diversity` |
+| Nesil istatistiği | Bir neslin en iyi, ortalama, en kötü puanı ve geçersiz sayısı | `GenerationStats` |
 | Fitness | Bir genoma verilen puan | Faz 3 |
 | Değerlendirme | Genomu 15 s benzetip ölçmek | Faz 5 |
 
@@ -171,6 +180,6 @@ flowchart LR
 
 | Test assembly | Test dosyası |
 |---|---|
-| Evo.Core.Tests | 10 |
+| Evo.Core.Tests | 15 |
 | Evo.Sim.Tests | 1 |
 <!-- auto:end -->

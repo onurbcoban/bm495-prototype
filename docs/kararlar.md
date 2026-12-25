@@ -136,3 +136,10 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** Her commit'in öğretme dosyasını, faz denetimi bitip düzeltmeler commit edildikten sonra `teacher` ajanı (Sonnet 5.6) yazar. Ana oturum dosyaları koda karşı kontrol eder; soru-cevabı da ana oturum yapar.
 - **Neden:** Kodlama sırasında akış bölünmez ve dosyalar denetimden geçmiş kodu anlatır. Alt ajan kullanıcıyla konuşamadığı için soru-cevap ona verilemez.
 - **Alternatifler:** Her commit'ten hemen sonra yazmak (denetimde değişen kod için dosya eskir). Ana oturumun yazması (kodlamayı yavaşlatır).
+
+## K-22: GA ve kontrolcü sınıfları SDD'den farklı adlandırıldı (2026-12-25)
+
+- **Karar:** SDD'deki `EvolutionEngine`, `TournamentSelection`, `UniformCrossover`, `GaussianMutation` ve `NNController` yerine `GeneticAlgorithm`, `Operators` (üç işlem tek statik sınıfta) ve `NeuralController` kullanılıyor. Kontrolcüler `Evo.Sim` yerine `Evo.Core`'da.
+- **Neden:** Üç işlem durum tutmayan birer kısa fonksiyon; ayrı sınıflar gerekmiyor. Kontrolcü matematiği Core'da olunca fizik çalıştırmadan EditMode'da sınanıyor (K-01). Faz 2 denetimi, farkın yazılı olmadığını buldu.
+- **Alternatifler:** SDD adlarını kullanmak (her işlem için bir sınıf).
+- **SDD'ye etkisi:** Prototip temel alınırsa sınıf listesi güncellenmeli.

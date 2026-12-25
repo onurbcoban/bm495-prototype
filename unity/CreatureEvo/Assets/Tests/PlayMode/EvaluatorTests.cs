@@ -144,6 +144,74 @@ namespace Evo.Sim.Tests
             }
         }
 
+        [TestCase(Placement.Lanes)]
+        [TestCase(Placement.Scenes)]
+        public void Early_stopping_neighbours_do_not_change_a_result(Placement placement)
+        {
+            List<Genome> genomes = RandomGenomes(20);
+
+            Measurement[] stopping = Evaluate(genomes, 20, new FitnessSettings { EarlyStopDistance = 0 }, placement);
+            Measurement[] full = Evaluate(genomes, 20, new FitnessSettings { EarlyStop = false }, placement);
+
+            int stopped = 0;
+            for (int i = 0; i < genomes.Count; i++)
+            {
+                if (stopping[i].StoppedEarly)
+                {
+                    stopped++;
+                    Assert.AreEqual(250, stopping[i].Steps, $"genome {i}");
+                }
+                else
+                {
+                    AssertSame(full[i], stopping[i], $"genome {i}");
+                }
+            }
+
+            Assert.That(stopped, Is.InRange(1, genomes.Count - 1));
+        }
+
+        [TestCase(Placement.Lanes)]
+        [TestCase(Placement.Scenes)]
+        public void Unstable_neighbours_do_not_change_a_result(Placement placement)
+        {
+            List<Genome> genomes = RandomGenomes(20);
+            var fitness = new FitnessSettings { EarlyStop = false };
+
+            Measurement[] strict = Evaluate(genomes, 20, fitness, placement, maxSpeed: 3);
+            Measurement[] loose = Evaluate(genomes, 20, fitness, placement, maxSpeed: 50);
+
+            int invalid = 0;
+            for (int i = 0; i < genomes.Count; i++)
+            {
+                if (strict[i].Invalid)
+                {
+                    invalid++;
+                    Assert.Less(strict[i].Steps, 750, $"genome {i}");
+                    Assert.AreEqual(0.0, strict[i].Dx, $"genome {i}");
+                    Assert.AreEqual(-1e6f, WalkingFitness.Of(strict[i], fitness), $"genome {i}");
+                }
+                else
+                {
+                    AssertSame(loose[i], strict[i], $"genome {i}");
+                }
+            }
+
+            Assert.That(invalid, Is.InRange(1, genomes.Count - 1));
+        }
+
+        [Test]
+        public void Zero_lane_spacing_matches_separate_scenes()
+        {
+            List<Genome> genomes = RandomGenomes(20);
+            var fitness = new FitnessSettings { EarlyStop = false };
+
+            Measurement[] stacked = Evaluate(genomes, 20, fitness, laneSpacing: 0);
+            Measurement[] separate = Evaluate(genomes, 20, fitness, Placement.Scenes);
+
+            for (int i = 0; i < genomes.Count; i++)
+                AssertSame(separate[i], stacked[i], $"genome {i}");
+        }
+
         private static readonly Placement[] Placements = { Placement.Lanes, Placement.Scenes };
 
         [UnityTest]
@@ -165,10 +233,14 @@ namespace Evo.Sim.Tests
         }
 
         private static Measurement[] Evaluate(IReadOnlyList<Genome> genomes, int groupSize,
-            FitnessSettings fitness = null, Placement placement = Placement.Lanes)
+            FitnessSettings fitness = null, Placement placement = Placement.Lanes,
+            double maxSpeed = 50, double laneSpacing = 20)
         {
-            using var evaluator = new Evaluator(new SimSettings { GroupSize = groupSize, Placement = placement },
-                fitness ?? new FitnessSettings());
+            var sim = new SimSettings
+            {
+                GroupSize = groupSize, Placement = placement, MaxSpeed = maxSpeed, LaneSpacing = laneSpacing
+            };
+            using var evaluator = new Evaluator(sim, fitness ?? new FitnessSettings());
             return evaluator.Evaluate(genomes);
         }
 

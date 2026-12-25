@@ -21,7 +21,7 @@ namespace Evo.Sim.Tests
             // Top face at y = 0.
             _ground = new GameObject("Ground");
             _ground.transform.position = new Vector3(0f, -0.5f, 0f);
-            _ground.AddComponent<BoxCollider>().size = new Vector3(200f, 1f, 200f);
+            _ground.AddComponent<BoxCollider>().size = new Vector3(200f, 1f, 4200f);
         }
 
         [TearDown]

@@ -20,3 +20,20 @@ UNITY="C:/Users/onurb/Desktop/Unity/6000.6.12f1/Editor/Unity.exe"
 ```
 
 Çıkış kodu 0 ise testler geçti, 2 ise başarısız test var.
+
+## Deney çalıştırma
+
+Deneyler editörde değil, ekransız build'de koşar. Build de editör kapalıyken alınır ve kod değiştikçe yenilenmelidir.
+
+```bash
+"$UNITY" -batchmode -quit -projectPath unity/CreatureEvo -buildWindows64Player "$(pwd)/Builds/CreatureEvo.exe" -logFile TestResults/build.log
+Builds/CreatureEvo.exe -batchmode -nographics -logFile TestResults/player.log -config deney.json -out experiments/out
+```
+
+`deney.json` yalnızca varsayılandan farklı ayarları içerir; `id` zorunludur. Örnek:
+
+```json
+{ "id": "deneme", "seed": 1, "population_size": 20, "generations": 5 }
+```
+
+Sonuçlar `experiments/out/` altında, deneyin adı, tohumu ve başlama saatiyle açılan klasöre yazılır: `generations.csv`, `individuals.csv`, `best/` (her neslin en iyi genomu) ve ayarların kopyası `config.json`. Çıkış kodu 0 ise deney bitti, 1 ise hata var; ayrıntısı günlük dosyasında.

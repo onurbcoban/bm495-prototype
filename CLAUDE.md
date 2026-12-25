@@ -20,6 +20,13 @@ Unity editor: `C:/Users/onurb/Desktop/Unity/6000.6.12f1/Editor/Unity.exe` (`$UNI
 Run from the repo root. `-testResults` must be absolute: Unity resolves a relative path against the project folder. Exit code 0 = pass, 2 = test failures. Read only the result summary (`<test-run ... result= total= passed= failed=>`) and the failing cases, never the whole XML or log.
 
 ```bash
+"$UNITY" -batchmode -quit -projectPath unity/CreatureEvo -buildWindows64Player "$(pwd)/Builds/CreatureEvo.exe" -logFile TestResults/build.log
+Builds/CreatureEvo.exe -batchmode -nographics -logFile TestResults/player.log -config <file.json> -out experiments/out
+```
+
+Experiments run only in the player (K-35); rebuild after every code change. Exit code 0 = the experiment finished, 1 = error (see the log). A long run's progress is the tail of its `generations.csv`.
+
+```bash
 python tools/harita.py           # regenerate the map and its HTML page
 python tools/harita.py --check   # exit 1 if the generated section is behind the code
 ```

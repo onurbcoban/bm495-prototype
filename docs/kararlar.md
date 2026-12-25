@@ -115,3 +115,18 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** Claude, kontrolü geçen her adımdan sonra `git add` ve `git commit` çalıştırabilir. Mesaj yalnızca Conventional Commits başlığıdır; gövde ve imza satırı yazılmaz. Push dahil depoyu değiştiren diğer komutlar kullanıcıda kalır. K-10'daki git maddesinin yerini alır.
 - **Neden:** Kullanıcının tercihi; işin daha hızlı ilerlemesi.
 - **Alternatifler:** Commit'leri de kullanıcının çalıştırması (K-10).
+
+## K-19: Modellere göre iş bölümü ve faz sonu denetimi (2026-12-25)
+
+- **Karar:**
+  - Tasarımı ve kontrolü ana oturum (Opus 5.6), kodlamayı `coder` ajanı (Sonnet 5.6) yapar. Ana oturum diff'i kendisi okur ve testleri kendisi yeniden koşar.
+  - Her fazın sonunda `phase-auditor` ajanı (Opus 5.6, sıfır bağlam) kodu görmeden, yalnızca belgeden kendi testlerini yazar ve koşar; kodu ancak sonra okur. Kod hataları düzeltilmeden faz kapanmaz.
+  - Adım başına onay kalkar, rapor faz sonunda verilir. Yeni paket, kapsamı ya da SRS/SDD'yi etkileyen karar ve iki denemede çözülemeyen test için durulur. K-10'daki onay maddesinin yerini alır.
+- **Neden:** Kullanıcının tercihi. Kodu yazanın testleri kendi yanılgısını tekrarlayabilir; belgeden bağımsız yazılan testler bunu yakalar.
+- **Alternatifler:** Denetçiyi her adımda çalıştırmak (yavaş; takvim dar). Her şeyi tek oturumda yapmak (bağımsız göz olmaz).
+
+## K-20: Prototipin kapsamı daraltıldı (2026-12-25)
+
+- **Karar:** Kesin yapılacaklar D1, D2, D3 ve D5'in sinüs kısmı. Zaman kalırsa D4, sonra D5'in sinir ağı kısmı. D6 (RL) bahar dönemine bırakıldı (K-07'deki C yolu).
+- **Neden:** 25 Aralık itibarıyla fizik katmanı ve deneyler başlamadı; rapor 27 Aralık'ta, sunum 3 Ocak'ta. D1–D3 olmadan evrim sonuçlarına güvenilmez; yürüyen yaratık sunumun ana çıktısıdır.
+- **Alternatifler:** Altı deneyi de denemek (hepsinin yarım kalma riski yüksek).

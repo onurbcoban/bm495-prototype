@@ -40,7 +40,14 @@ python tools/harita.py --check   # exit 1 if the generated section is behind the
 
 - Session start: read the "Son durum" section of `docs/superpowers/plans/00-genel-plan.md` first; it is the handoff note.
 - Work from the current phase file only; do not read other phase files unless needed.
-- One step = one focused change (about 150 lines or less) + its test run + a short report: what changed, test result, next step. Then stop and wait for approval ("devam").
+- One step = one focused change (about 150 lines or less) + its test run + commit. Continue to the next step without waiting; report to the user at the end of the phase.
+- Stop and ask only for: a new package or dependency, a decision that affects scope or the SRS/SDD, or a test still failing after two attempts.
+- Roles (K-19):
+  - The main session (Opus 5.6) is the architect: it writes interface, behaviour, edge cases and test list into the phase file before any code.
+  - The `coder` agent (Sonnet 5.6) implements the step, tests first. The main session writes code itself only for fixes of a few lines.
+  - The main session reviews the diff and reruns the tests itself; the coder's report is not evidence. Then it commits.
+  - At the end of a phase the `phase-auditor` agent (Opus 5.6, fresh context) tests the phase from the specification. Give it only spec sections and public signatures: no opinions, no earlier results. The main session classifies each finding (code bug, unclear spec, wrong test); the phase closes only when code bugs are fixed.
+- Use other subagents where they clearly help (independent research, broad search). Only one Unity batch run at a time: agents that run Unity work in sequence.
 - Claude may run `git add` and `git commit` in this repo without asking (overrides the global no-commit rule). Commit after a step passes its check; stage only that step's files.
 - Commit messages are a header only: Conventional Commits, `type(scope): summary`, imperative, under 72 chars. No body, no footer, no Co-Authored-By or other attribution line.
 - After every commit, write a teaching file in Turkish following the `teach` skill: `sessions/teaching/YYYY-MM-DD-<slug>.md`, one per commit, with the commit hash in the frontmatter. Above the skill's checklist add "Anlatım": what was done, why, how it works with a worked example, where to look in the code, what to ask. Items start unchecked; tick one only after the user has answered it correctly.

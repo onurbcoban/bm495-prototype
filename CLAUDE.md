@@ -47,11 +47,12 @@ python tools/harita.py --check   # exit 1 if the generated section is behind the
   - The `coder` agent (Sonnet 5.6) implements the step, tests first. The main session writes code itself only for fixes of a few lines.
   - The main session reviews the diff and reruns the tests itself; the coder's report is not evidence. Then it commits.
   - At the end of a phase the `phase-auditor` agent (Opus 5.6, fresh context) tests the phase from the specification. Give it only spec sections and public signatures: no opinions, no earlier results. The main session classifies each finding (code bug, unclear spec, wrong test); the phase closes only when code bugs are fixed.
+  - After the audit fixes are committed, the `teacher` agent (Sonnet 5.6) writes the phase's teaching files. The main session checks their numbers, paths and claims against the code.
 - Use other subagents where they clearly help (independent research, broad search). Only one Unity batch run at a time: agents that run Unity work in sequence.
 - Claude may run `git add` and `git commit` in this repo without asking (overrides the global no-commit rule). Commit after a step passes its check; stage only that step's files.
 - Commit messages are a header only: Conventional Commits, `type(scope): summary`, imperative, under 72 chars. No body, no footer, no Co-Authored-By or other attribution line.
-- After every commit, write a teaching file in Turkish following the `teach` skill: `sessions/teaching/YYYY-MM-DD-<slug>.md`, one per commit, with the commit hash in the frontmatter. Above the skill's checklist add "Anlatım": what was done, why, how it works with a worked example, where to look in the code, what to ask. Items start unchecked; tick one only after the user has answered it correctly.
-- Teaching files are local (gitignored): skip the skill's commit and push step. Do not start the quiz after a commit; run it when the user asks (`/teach <file>`).
+- Every commit gets a teaching file in Turkish (`sessions/teaching/YYYY-MM-DD-<slug>.md`, format in `.claude/agents/teacher.md`). They are written together at the end of the phase, not after each commit. Tick an item only after the user has answered it correctly.
+- Teaching files are local (gitignored): never commit them. The main session runs the quiz, and only when the user asks (`/teach <file>`).
 - Other commands that change the repository (push, pull, merge, rebase, reset, amend, branch, stash ...) stay with the user: suggest them, do not run them.
 - Before using a Unity API, verify it for Unity 6000.6 (docs or existing code); do not guess signatures or units.
 - When a decision changes or a new one is made, add an entry to `docs/kararlar.md` (date, decision, reason, alternatives).

@@ -130,3 +130,9 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** Kesin yapılacaklar D1, D2, D3 ve D5'in sinüs kısmı. Zaman kalırsa D4, sonra D5'in sinir ağı kısmı. D6 (RL) bahar dönemine bırakıldı (K-07'deki C yolu).
 - **Neden:** 25 Aralık itibarıyla fizik katmanı ve deneyler başlamadı; rapor 27 Aralık'ta, sunum 3 Ocak'ta. D1–D3 olmadan evrim sonuçlarına güvenilmez; yürüyen yaratık sunumun ana çıktısıdır.
 - **Alternatifler:** Altı deneyi de denemek (hepsinin yarım kalma riski yüksek).
+
+## K-21: Öğretme dosyalarını faz sonunda ayrı ajan yazar (2026-12-25)
+
+- **Karar:** Her commit'in öğretme dosyasını, faz denetimi bitip düzeltmeler commit edildikten sonra `teacher` ajanı (Sonnet 5.6) yazar. Ana oturum dosyaları koda karşı kontrol eder; soru-cevabı da ana oturum yapar.
+- **Neden:** Kodlama sırasında akış bölünmez ve dosyalar denetimden geçmiş kodu anlatır. Alt ajan kullanıcıyla konuşamadığı için soru-cevap ona verilemez.
+- **Alternatifler:** Her commit'ten hemen sonra yazmak (denetimde değişen kod için dosya eskir). Ana oturumun yazması (kodlamayı yavaşlatır).

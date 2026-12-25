@@ -35,11 +35,13 @@ namespace Evo.Sim
         }
 
         // One measurement per genome, in the same order.
-        public Measurement[] Evaluate(IReadOnlyList<Genome> genomes)
+        // afterStep: called after each physics step with every creature that was measured in it
+        // and the number of steps taken.
+        public Measurement[] Evaluate(IReadOnlyList<Genome> genomes, Action<Creature, int> afterStep = null)
         {
             var results = new Measurement[genomes.Count];
             for (int first = 0; first < results.Length; first += _sim.GroupSize)
-                EvaluateGroup(genomes, first, results);
+                EvaluateGroup(genomes, first, results, afterStep);
             return results;
         }
 
@@ -63,7 +65,8 @@ namespace Evo.Sim
                 (float)(2 * _sim.GroundMargin), GroundThickness, (float)(2 * halfLength));
         }
 
-        private void EvaluateGroup(IReadOnlyList<Genome> genomes, int first, Measurement[] results)
+        private void EvaluateGroup(IReadOnlyList<Genome> genomes, int first, Measurement[] results,
+            Action<Creature, int> afterStep)
         {
             int count = Math.Min(_sim.GroupSize, results.Length - first);
             // A finished creature is destroyed at once and its slot set to null.
@@ -106,6 +109,7 @@ namespace Evo.Sim
                         {
                             Vector3 position = creature.Position;
                             tracker.Step(position.x, position.z, creature.Tilt, creature.Airborne);
+                            afterStep?.Invoke(creature, n + 1);
                         }
 
                         if (!tracker.Done)

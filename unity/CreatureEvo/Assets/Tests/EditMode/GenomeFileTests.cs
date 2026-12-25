@@ -37,6 +37,20 @@ namespace Evo.Core.Tests
             return genome;
         }
 
+        [TestCase(0f)]
+        [TestCase(-6.5f)]
+        [TestCase(5.6812344f)]
+        [TestCase(1e-7f)]
+        [TestCase(-1e6f)]
+        public void Reading_returns_the_recorded_fitness(float fitness)
+        {
+            string json = GenomeFile.ToJson(GenomeFactory.Reference(), "d5_sine", 12, 1UL, fitness);
+
+            GenomeFile.FromJson(json, out float read);
+
+            Assert.IsTrue(read == fitness, $"{read:R} != {fitness:R}");
+        }
+
         [Test]
         public void Reference_genome_survives_a_round_trip() => AssertRoundTrip(GenomeFactory.Reference());
 

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Evo.Core;
 using Evo.Core.Config;
 using Evo.Core.Fitness;
@@ -44,6 +45,52 @@ namespace Evo.Sim.Tests
                 Assert.AreEqual(750, results[i].Steps, $"genome {i}");
                 AssertSame(expected, results[i], $"genome {i}");
             }
+        }
+
+        [Test]
+        public void A_callback_does_not_change_the_measurements_and_sees_every_step_once()
+        {
+            List<Genome> genomes = RandomGenomes(6);
+            // Some stop early, some run the whole second.
+            var fitness = new FitnessSettings { Duration = 1, Warmup = 0.2, EarlyStopTime = 0.5 };
+            var sim = new SimSettings { GroupSize = 4 };
+            using var evaluator = new Evaluator(sim, fitness);
+            var seen = new Dictionary<Creature, List<int>>();
+            var order = new List<Creature>();
+
+            Measurement[] plain = evaluator.Evaluate(genomes);
+            Measurement[] observed = evaluator.Evaluate(genomes, (creature, step) =>
+            {
+                if (!seen.TryGetValue(creature, out List<int> steps))
+                {
+                    seen.Add(creature, steps = new List<int>());
+                    order.Add(creature);
+                }
+
+                steps.Add(step);
+            });
+
+            Assert.AreEqual(genomes.Count, order.Count);
+            for (int i = 0; i < genomes.Count; i++)
+            {
+                AssertSame(plain[i], observed[i], $"genome {i}");
+                // Creatures are first reported in genome order.
+                CollectionAssert.AreEqual(Enumerable.Range(1, observed[i].Steps), seen[order[i]], $"genome {i}");
+            }
+        }
+
+        [Test]
+        public void A_callback_is_not_called_after_an_early_stop()
+        {
+            // No creature covers 100 m in half a second, so it stops early.
+            var fitness = new FitnessSettings { EarlyStopTime = 0.5, EarlyStopDistance = 100, Warmup = 0.2 };
+            using var evaluator = new Evaluator(new SimSettings(), fitness);
+            var steps = new List<int>();
+
+            Measurement result = evaluator.Evaluate(new[] { GenomeFactory.Reference() }, (_, n) => steps.Add(n))[0];
+
+            Assert.Less(result.Steps, 750);
+            CollectionAssert.AreEqual(Enumerable.Range(1, result.Steps), steps);
         }
 
         [Test]

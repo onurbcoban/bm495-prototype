@@ -52,6 +52,24 @@ namespace Evo.Sim.Tests
         }
 
         [Test]
+        public void Replays_a_saved_genome()
+        {
+            Assert.AreEqual(0, Cli.Run(new[] { "-config", _config, "-out", _out }));
+            string run = Directory.GetDirectories(_out)[0];
+            string genome = Directory.GetFiles(Path.Combine(run, "best"), "*.json")[0];
+            string frames = Path.Combine(_temp, "frames");
+
+            int code = Cli.Run(new[] { "x.exe", "-batchmode", "-replay", genome, "-config", _config, "-frames", frames });
+
+            Assert.AreEqual(0, code);
+            Assert.AreEqual(25, Directory.GetFiles(frames, "*.png").Length);
+        }
+
+        [Test]
+        public void Rejects_a_replay_without_a_frames_option() =>
+            AssertRejected("Usage:", "-replay", "genome.json", "-config", _config);
+
+        [Test]
         public void Rejects_a_missing_config_option() => AssertRejected("Usage:", "-out", _out);
 
         [Test]

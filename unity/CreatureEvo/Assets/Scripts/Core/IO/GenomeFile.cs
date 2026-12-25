@@ -60,7 +60,10 @@ namespace Evo.Core.IO
             }.ToString(Formatting.Indented).Replace("\r\n", "\n");
         }
 
-        public static Genome FromJson(string json)
+        public static Genome FromJson(string json) => FromJson(json, out _);
+
+        // fitness: the value recorded when the genome was written.
+        public static Genome FromJson(string json, out float fitness)
         {
             var errors = new List<string>();
             var root = new JsonFields(JsonFields.ParseObject(json), "", errors, required: true);
@@ -73,7 +76,7 @@ namespace Evo.Core.IO
             string experiment = null;
             int generation = 0;
             ulong seed = 0;
-            float fitness = 0;
+            fitness = 0;
             root.Read("experiment", ref experiment);
             root.Read("generation", ref generation);
             root.Read("seed", ref seed);

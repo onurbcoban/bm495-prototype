@@ -189,6 +189,6 @@ flowchart LR
 
 | Test assembly | Test dosyası |
 |---|---|
-| Evo.Core.Tests | 19 |
+| Evo.Core.Tests | 24 |
 | Evo.Sim.Tests | 1 |
 <!-- auto:end -->

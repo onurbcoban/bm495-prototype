@@ -36,6 +36,6 @@ Builds/CreatureEvo.exe -batchmode -nographics -logFile TestResults/player.log -c
 { "id": "deneme", "seed": 1, "population_size": 20, "generations": 5 }
 ```
 
-D1, D2 ve D3'ün bütün koşularını `python tools/deney.py d1` (d2 ve d3 için ayrıca `--solver-iterations N`) başlatır; build'i kendisi yeniler.
+D1, D2 ve D3'ün bütün koşularını `python tools/deney.py d1` (d2 ve d3 için ayrıca `--solver-iterations N`) başlatır; build'i kendisi yeniler. Sonuç tablolarını `python tools/ozet.py d1` (d2, d3) yazar.
 
 Sonuçlar `experiments/out/` altında, deneyin adı, tohumu ve başlama saatiyle açılan klasöre yazılır: `generations.csv`, `individuals.csv`, `best/` (her neslin en iyi genomu) ve ayarların kopyası `config.json`. Çıkış kodu 0 ise deney bitti, 1 ise hata var; ayrıntısı günlük dosyasında.

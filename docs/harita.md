@@ -62,6 +62,7 @@ flowchart TD
     Fit --> Out["ResultWriter: generations.csv,<br/>individuals.csv, best/gen_NNNN.json"]
     Stats --> Out
     Genome -->|"GenomeFile"| Out
+    Out --> Summary["tools/ozet.py:<br/>D1-D3 tabloları"]
     Out -.-> Plot["analysis/: grafik<br/>oynatma: video<br/>Faz 7"]
 ```
 
@@ -109,9 +110,9 @@ Deney sonuçları [bulgular.md](bulgular.md) dosyasına yazılır.
 
 | Deney | Soru | Belge maddesi | Gereken kod | Koşulduğu faz | Durum |
 |---|---|---|---|---|---|
-| D1 | Eklemli yaratık kararlı mı? | TK-01, FR-YF-06 | `CreatureBuilder`, `Creature.Unstable`, `SimSettings.SolverIterations` | 6b | koşmaya hazır (`tools/deney.py d1`); ön ölçümde 100 rastgele yaratığın hepsi kararlı |
-| D2 | 100 birey 1 dakikadan kısa sürüyor mu? | NFR-08, TK-05 | `Evaluator`, `Placement` (şerit ve ayrı sahne), `ExperimentRunner` (süre) | 6b | koşmaya hazır (`tools/deney.py d2`); ön ölçümde 100 birey şeritte 1,8 s, ayrı sahnelerde yaklaşık 10,5 s |
-| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, `Evaluator`, `ExperimentRunner` | 6b | koşmaya hazır (`tools/deney.py d3`); ön ölçümde ayrı sahnelerde sonuç hep aynı, şeritte genomun düştüğü şeride göre değişiyor |
+| D1 | Eklemli yaratık kararlı mı? | TK-01, FR-YF-06 | `CreatureBuilder`, `Creature.Unstable`, `SimSettings.SolverIterations` | 6b | bitti: 15.000 değerlendirmenin hiçbiri kararsız değil, ama sıralama çözücü yinelemesine bağlı; 255 seçildi (K-36) |
+| D2 | 100 birey 1 dakikadan kısa sürüyor mu? | NFR-08, TK-05 | `Evaluator`, `Placement` (şerit ve ayrı sahne), `ExperimentRunner` (süre) | 6b | bitti: evet; aralık 0'da 10,3 s, ayrı sahnelerde 33,6 s |
+| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, `Evaluator`, `ExperimentRunner` | 6b | bitti: evet, dosyalar bayt bayt aynı; konumdan bağımsızlık şeritte tutmuyor, aralık 0'da tutuyor |
 | D4 | Ayakta duran yaratık evrimleşiyor mu? | H4 (K-05) | GA, ayakta durma fitness'ı | 8b | zaman kalırsa (K-20); GA testli |
 | D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness'ı, iki kontrolcü | 8a, 8c | GA, kontrolcüler ve yürüme fitness'ı testli; sinüs kesin, sinir ağı zaman kalırsa (K-20) |
 | D6 | RL, GA'dan iyi mi? | K-07 | ML-Agents ajanı | 9 | bahara ertelendi (K-20) |
@@ -155,7 +156,7 @@ Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `G
 | Yerel fizik sahnesi | Kendi fiziği olan, öbür sahnelerden etkilenmeyen Unity sahnesi; yalnızca elle ilerletilir | `Evaluator` |
 | Değerlendirme | Genomu 15 s benzetip ölçmek | `Evaluator.Evaluate` |
 | Yürütücü | Bir deneyi baştan sona koşan döngü: değerlendir, puanla, yaz, yeni nesil üret | `ExperimentRunner` |
-| Çözücü yinelemesi | Fizik motorunun eklem ve temasları her adımda kaç kez düzelttiği; çoğu daha doğru ama yavaş (K-31) | `SimSettings.SolverIterations` |
+| Çözücü yinelemesi | Fizik motorunun eklem ve temasları her adımda kaç kez düzelttiği; çoğu daha doğru ama yavaş; 255 kullanılıyor (K-31, K-36) | `SimSettings.SolverIterations` |
 | Build | Projeden üretilen, editörsüz çalışan program (`Builds/CreatureEvo.exe`) | `Cli` |
 | Ekransız çalıştırma | Programın pencere açmadan, komut satırından koşması (K-35) | `Cli` |
 | Koşu kümesi | Bir deneyin (D1, D2, D3) bütün ayar ve tohum birleşimleri (K-34) | `tools/deney.py` |

@@ -38,9 +38,21 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 ## D2: Değerlendirme hızı
 
 - **Varsayım:** 100 bireylik bir nesil, 15 saniyelik benzetimle 1 dakikadan kısa sürede değerlendirilir (SRS NFR-08, SDD TK-05).
-- **Yöntem:** —
-- **Sonuç:** —
-- **Belgeye etkisi:** —
+- **Yöntem (Faz 6b, 2026-12-25):** Build, Ryzen 5 5600, N = 255 (K-36), 15 s benzetim, erken durdurma kapalı (en uzun durum). 100 rastgele sinüs genomu; grup büyüklüğü K = 1, 10, 25, 50, 100; üç yerleşim; tohum 1–3. Her koşu ayrı süreçte tek nesil. Süre yaratıkların kurulmasını kapsar, GA'yı ve dosya yazmayı kapsamaz. Komutlar: `tools/deney.py d2 --solver-iterations 255`, `tools/ozet.py d2`.
+- **Sonuç: varsayım tuttu.** En yavaş koşu 34,4 s. Saniye olarak üç tohumun ortancası (en az–en çok):
+
+  | K | Şerit, 20 m | Aralık 0 | Ayrı sahneler |
+  |---|---|---|---|
+  | 1 | 34,0 (33,4–34,4) | 33,4 (32,3–34,1) | 33,9 (33,3–34,0) |
+  | 10 | 29,0 (28,5–29,7) | 29,2 (29,1–29,4) | 32,7 (32,3–32,9) |
+  | 25 | 20,4 (20,4–20,9) | 21,5 (20,7–21,8) | 32,5 (31,8–33,6) |
+  | 50 | 11,2 (11,1–11,9) | 13,5 (13,0–13,7) | 33,4 (32,7–34,2) |
+  | 100 | 8,1 (8,0–8,2) | **10,3 (10,1–10,6)** | 33,6 (33,5–33,8) |
+
+  - Evrimde kullanılan ayar (aralık 0, K = 100) 10,3 s; ayrı sahnelerden 3,3 kat hızlı, sonucu aynı (D3).
+  - Tek sahnede grup büyüdükçe süre kısalıyor; ayrı sahnelerde K süreyi değiştirmiyor.
+  - Erken durdurma açıkken evrimin nesilleri 4,7–8,0 s sürdü (D3'ün 60 nesli).
+- **Belgeye etkisi:** NFR-08 karşılanıyor. Grup büyüklüğü [K] = 100. [X]'in SRS'teki tanımına bakılmadı.
 - **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** 100 yaratık, tek sahne, 750 adım yaklaşık 1,7–1,9 s (Ryzen 5 5600, editör; kurulum ve fitness hesabı hariç).
 - **Ön ölçüm (Faz 5, 2026-12-25; asıl deney Faz 6'da):** Gerçek `Evaluator` ile, kurulum dahil, 100 rastgele sinüs genomu (tohum 1), Ryzen 5 5600, editör, üçer koşu. Hepsi 1 dakikanın çok altında.
 
@@ -58,9 +70,21 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 ## D3: Tekrarlanabilirlik
 
 - **Varsayım:** Aynı makine ve aynı build ile, aynı tohum aynı sonucu verir; aynı genom sahnedeki konumundan bağımsız olarak aynı fitness'ı alır (SRS NFR-01, SDD 7. bölüm).
-- **Yöntem:** —
-- **Sonuç:** —
-- **Belgeye etkisi:** —
+- **Yöntem (Faz 6b, 2026-12-25):** D2 ile aynı makine, build ve N. (1) Aynı evrim deneyi (100 birey × 10 nesil, erken durdurma açık) her tohumla iki ayrı süreçte; dosyalar bayt bayt karşılaştırıldı. (2) Referans yaratık tek başına ve üç yerleşimde 100 kopya. (3) D2'nin K = 100 koşularında aynı 100 rastgele genom üç yerleşimde. Komutlar: `tools/deney.py d3 --solver-iterations 255`, `tools/ozet.py d3`.
+- **Sonuç: aynı tohum aynı sonucu veriyor; konumdan bağımsızlık şeritte tutmuyor.**
+  - **Aynı tohum:** üç tohumda da `individuals.csv`, `best/` ve `generations.csv` (süre sütunu dışında) bayt bayt aynı.
+  - **Aralık 0 ve ayrı sahneler:** 300 rastgele genomun hepsi iki yerleşimde birebir aynı. Referans tek başına, aralık 0'da, ayrı sahnede ve 0. şeritte aynı (Δx −0,00014448165893554688 m). Bu iki yerleşimde sonuç K'ye de bağlı değil (D2'nin beş K değerinde 300 / 300 aynı).
+  - **20 m aralıklı şerit:** aynı genom başka şeritte başka sonuç veriyor. Referansın 100 kopyası 97 farklı sonuç verdi. Rastgele genomlarda, aralık 0'a karşı:
+
+    | Tohum | Sonucu değişen | ρ | En iyi 10'da ortak | Fitness farkı, ortanca | En çok |
+    |---|---|---|---|---|---|
+    | 1 | 97 / 100 | 0,813 | 10 | 0,003 | 1,372 |
+    | 2 | 95 / 100 | 0,769 | 9 | 0,009 | 6,404 |
+    | 3 | 99 / 100 | 0,888 | 10 | 0,008 | 3,092 |
+
+  - **D5 için ön gözlem:** 10 nesilde en iyi yaratıklar 2. saniyeden sonraki 13 saniyede 5,68, 5,78 ve 5,25 m ilerledi; en çok 0,02 s devrik kaldılar, hiç havada kalmadılar. Hareketleri henüz izlenmedi (Faz 7) ve başka ayarda denenmedi.
+  - Başka bir makinede ya da başka bir build ile tekrarlanabilirlik sınanmadı.
+- **Belgeye etkisi:** NFR-01 aynı makine ve build için karşılanıyor. "Konumdan bağımsız" cümlesi ancak bütün yaratıklar aynı noktadan başlarsa ya da ayrı sahnelerde benzetilirse doğru; K-33 doğrulandı (`revizyon-onerileri.md`).
 - **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** Referans yaratık aynı süreçte iki kez çalıştırıldığında 750 adımın hepsinde konum bit düzeyinde aynı. Ayrı iki Unity sürecinde de son konum yazdırılan bütün basamaklarda aynı.
 - **Ön ölçüm (Faz 5, 2026-12-25; asıl deney Faz 6'da):** Aynı genomun puanı **şerit yerleşiminde konuma bağlı**, ayrı sahnelerde değil. Erken durdurma kapalı, 750 adım.
   - 100 rastgele genom, 100 şerit: 97'sinin sonucu ayrı sahnedekinden farklı. Fitness farkı ortanca 0,002, ortalama 0,09, en çok 6,5. En iyi 10 genomun 9'u iki yerleşimde ortak.

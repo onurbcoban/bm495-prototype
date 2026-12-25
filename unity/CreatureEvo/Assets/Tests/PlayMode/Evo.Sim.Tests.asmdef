@@ -1,7 +1,7 @@
 {
     "name": "Evo.Sim.Tests",
     "rootNamespace": "Evo.Sim.Tests",
-    "references": ["Evo.Core", "Evo.Sim", "UnityEngine.TestRunner"],
+    "references": ["Evo.Core", "Evo.Sim", "Evo.Runner", "UnityEngine.TestRunner"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -34,6 +34,9 @@ namespace Evo.Core.Config
             root.Read("crossover", ref ga.Crossover);
             root.Read("freeze_body", ref ga.FreezeBody);
             ReadController(root, config);
+            root.Read("start_from_reference", ref config.StartFromReference);
+            if (config.StartFromReference && config.Controller != ControllerKind.Sine)
+                root.Error("start_from_reference", "only allowed when controller is \"sine\"");
 
             JsonFields mutation = root.Object("mutation");
             ReadMutation(mutation.Object("body"), ga.Body);

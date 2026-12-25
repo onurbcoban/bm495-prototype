@@ -20,6 +20,7 @@ namespace Evo.Core.Tests
             Assert.AreEqual(100, c.Generations);
             Assert.AreEqual(ControllerKind.Sine, c.Controller);
             Assert.AreEqual(0, c.NnHidden);
+            Assert.IsFalse(c.StartFromReference);
             Assert.AreEqual(100, c.Ga.PopulationSize);
             Assert.AreEqual(3, c.Ga.TournamentSize);
             Assert.AreEqual(2, c.Ga.EliteCount);
@@ -145,8 +146,15 @@ namespace Evo.Core.Tests
         [TestCase("\"sim\":{\"solver_iterations\":0}", "sim.solver_iterations: must be between 1 and 255")]
         [TestCase("\"sim\":{\"solver_iterations\":256}", "sim.solver_iterations: must be between 1 and 255")]
         [TestCase("\"sim\":{\"solver_iterations\":6.0}", "sim.solver_iterations: must be an integer")]
+        [TestCase("\"start_from_reference\":1", "start_from_reference: must be true or false")]
+        [TestCase("\"controller\":\"nn\",\"start_from_reference\":true",
+            "start_from_reference: only allowed when controller is \"sine\"")]
         public void Bad_field_is_rejected(string field, string expected) =>
             StringAssert.Contains(expected, Error("{\"id\":\"a\"," + field + "}"));
+
+        [Test]
+        public void Start_from_reference_is_read() =>
+            Assert.IsTrue(ConfigLoader.Parse("{\"id\":\"a\",\"start_from_reference\":true}").StartFromReference);
 
         [TestCase(1)]
         [TestCase(255)]

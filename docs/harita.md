@@ -43,18 +43,19 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Config["Deney JSON'u<br/>Faz 3"] -.-> GA
+    Config["Deney JSON'u:<br/>ConfigLoader, ExperimentConfig"] --> GA
     Rng["Rng + Seeds"] --> GA
     GA["GeneticAlgorithm: seçim,<br/>çaprazlama, mutasyon"] --> Genome["Genome"]
     Genome -.-> Build["CreatureBuilder<br/>Faz 4"]
     Genome --> Ctrl["Sinüs / sinir ağı kontrolcüsü"]
     Build -.-> Eval["Evaluator: elle fizik adımı<br/>Faz 5"]
     Ctrl -.->|"hedef açılar"| Eval
-    Eval -.->|"ölçümler"| Fit["Fitness<br/>Faz 3"]
-    Fit -.->|"puan"| GA
-    Fit -.->|"puan"| Stats["GenerationStats, Diversity"]
-    Fit -.-> Out["generations.csv, individuals.csv,<br/>best/gen_NNNN.json<br/>Faz 3, Faz 6"]
-    Stats -.-> Out
+    Eval -.->|"adım adım konum, açı, temas"| Fit["FitnessTracker,<br/>WalkingFitness"]
+    Fit -->|"puan"| GA
+    Fit -->|"puan"| Stats["GenerationStats, Diversity"]
+    Fit --> Out["ResultWriter: generations.csv,<br/>individuals.csv, best/gen_NNNN.json"]
+    Stats --> Out
+    Genome -->|"GenomeFile"| Out
     Out -.-> Plot["analysis/: grafik<br/>oynatma: video<br/>Faz 7"]
 ```
 
@@ -104,9 +105,9 @@ Deney sonuçları [bulgular.md](bulgular.md) dosyasına yazılır.
 |---|---|---|---|---|---|
 | D1 | Eklemli yaratık kararlı mı? | TK-01, FR-YF-06 | CreatureBuilder, kararsızlık algılama | 6 | bekliyor |
 | D2 | 100 birey 1 dakikadan kısa sürüyor mu? | NFR-08, TK-05 | Evaluator (şerit ve ayrı sahne) | 6 | bekliyor |
-| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, Evaluator | 6 | `Rng` ve nesil döngüsü testli, fizik yok |
+| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, Evaluator | 6 | `Rng`, nesil döngüsü ve CSV yazımı testli; fizik yok |
 | D4 | Ayakta duran yaratık evrimleşiyor mu? | H4 (K-05) | GA, ayakta durma fitness'ı | 7 | zaman kalırsa (K-20); GA testli |
-| D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness'ı, iki kontrolcü | 8 | GA ve kontrolcüler testli; sinüs kesin, sinir ağı zaman kalırsa (K-20) |
+| D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness'ı, iki kontrolcü | 8 | GA, kontrolcüler ve yürüme fitness'ı testli; sinüs kesin, sinir ağı zaman kalırsa (K-20) |
 | D6 | RL, GA'dan iyi mi? | K-07 | ML-Agents ajanı | 9 | bahara ertelendi (K-20) |
 
 Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `GenomeTests`, `GenomeGenesTests` ve `GenomeFactoryTests`.
@@ -132,7 +133,12 @@ Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `G
 | Elitizm | En iyi bireyleri değiştirmeden sonraki nesle aktarmak | `GeneticAlgorithm`, `GaSettings.EliteCount` |
 | Çeşitlilik | Popülasyondaki bireylerin birbirinden ne kadar farklı olduğu (0 = hepsi aynı) | `Diversity` |
 | Nesil istatistiği | Bir neslin en iyi, ortalama, en kötü puanı ve geçersiz sayısı | `GenerationStats` |
-| Fitness | Bir genoma verilen puan | Faz 3 |
+| Fitness | Bir genoma verilen puan: ilerleme eksi devrilme ve havada kalma cezaları | `WalkingFitness`, `FitnessSettings` |
+| Ölçüm | Benzetim boyunca toplanan ilerleme, devrik ve havada süreler | `FitnessTracker`, `Measurement` |
+| Erken durdurma | 5. saniyede ilerlememiş bireyi durdurmak; kalan süreyi son hâliyle geçirmiş sayılır (K-23) | `FitnessTracker` |
+| Deney yapılandırması | Bir deneyin bütün ayarları; hatalı dosya deney başlamadan reddedilir | `ExperimentConfig`, `ConfigLoader`, `SimSettings` |
+| Genom dosyası | Bir genomun JSON hâli; yazılıp aynen geri okunur | `GenomeFile` |
+| Koşu klasörü | Bir deneyin çıktıları; eski koşular ezilmez | `RunDirectory`, `ResultWriter` |
 | Değerlendirme | Genomu 15 s benzetip ölçmek | Faz 5 |
 
 Kaynaklar `unity/CreatureEvo/Assets/Scripts/` altındadır. Kararların gerekçesi: [kararlar.md](kararlar.md).

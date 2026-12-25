@@ -63,18 +63,19 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Config[&quot;Deney JSON&#x27;u&lt;br/&gt;Faz 3&quot;] -.-&gt; GA
+    Config[&quot;Deney JSON&#x27;u:&lt;br/&gt;ConfigLoader, ExperimentConfig&quot;] --&gt; GA
     Rng[&quot;Rng + Seeds&quot;] --&gt; GA
     GA[&quot;GeneticAlgorithm: seçim,&lt;br/&gt;çaprazlama, mutasyon&quot;] --&gt; Genome[&quot;Genome&quot;]
     Genome -.-&gt; Build[&quot;CreatureBuilder&lt;br/&gt;Faz 4&quot;]
     Genome --&gt; Ctrl[&quot;Sinüs / sinir ağı kontrolcüsü&quot;]
     Build -.-&gt; Eval[&quot;Evaluator: elle fizik adımı&lt;br/&gt;Faz 5&quot;]
     Ctrl -.-&gt;|&quot;hedef açılar&quot;| Eval
-    Eval -.-&gt;|&quot;ölçümler&quot;| Fit[&quot;Fitness&lt;br/&gt;Faz 3&quot;]
-    Fit -.-&gt;|&quot;puan&quot;| GA
-    Fit -.-&gt;|&quot;puan&quot;| Stats[&quot;GenerationStats, Diversity&quot;]
-    Fit -.-&gt; Out[&quot;generations.csv, individuals.csv,&lt;br/&gt;best/gen_NNNN.json&lt;br/&gt;Faz 3, Faz 6&quot;]
-    Stats -.-&gt; Out
+    Eval -.-&gt;|&quot;adım adım konum, açı, temas&quot;| Fit[&quot;FitnessTracker,&lt;br/&gt;WalkingFitness&quot;]
+    Fit --&gt;|&quot;puan&quot;| GA
+    Fit --&gt;|&quot;puan&quot;| Stats[&quot;GenerationStats, Diversity&quot;]
+    Fit --&gt; Out[&quot;ResultWriter: generations.csv,&lt;br/&gt;individuals.csv, best/gen_NNNN.json&quot;]
+    Stats --&gt; Out
+    Genome --&gt;|&quot;GenomeFile&quot;| Out
     Out -.-&gt; Plot[&quot;analysis/: grafik&lt;br/&gt;oynatma: video&lt;br/&gt;Faz 7&quot;]
 ```
 
@@ -130,9 +131,9 @@ Deney sonuçları [bulgular.md](bulgular.md) dosyasına yazılır.
 |---|---|---|---|---|---|
 | D1 | Eklemli yaratık kararlı mı? | TK-01, FR-YF-06 | CreatureBuilder, kararsızlık algılama | 6 | bekliyor |
 | D2 | 100 birey 1 dakikadan kısa sürüyor mu? | NFR-08, TK-05 | Evaluator (şerit ve ayrı sahne) | 6 | bekliyor |
-| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, Evaluator | 6 | `Rng` ve nesil döngüsü testli, fizik yok |
+| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, Evaluator | 6 | `Rng`, nesil döngüsü ve CSV yazımı testli; fizik yok |
 | D4 | Ayakta duran yaratık evrimleşiyor mu? | H4 (K-05) | GA, ayakta durma fitness&#x27;ı | 7 | zaman kalırsa (K-20); GA testli |
-| D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness&#x27;ı, iki kontrolcü | 8 | GA ve kontrolcüler testli; sinüs kesin, sinir ağı zaman kalırsa (K-20) |
+| D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness&#x27;ı, iki kontrolcü | 8 | GA, kontrolcüler ve yürüme fitness&#x27;ı testli; sinüs kesin, sinir ağı zaman kalırsa (K-20) |
 | D6 | RL, GA&#x27;dan iyi mi? | K-07 | ML-Agents ajanı | 9 | bahara ertelendi (K-20) |
 
 Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `GenomeTests`, `GenomeGenesTests` ve `GenomeFactoryTests`.
@@ -161,7 +162,12 @@ Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `G
 | Elitizm | En iyi bireyleri değiştirmeden sonraki nesle aktarmak | `GeneticAlgorithm`, `GaSettings.EliteCount` |
 | Çeşitlilik | Popülasyondaki bireylerin birbirinden ne kadar farklı olduğu (0 = hepsi aynı) | `Diversity` |
 | Nesil istatistiği | Bir neslin en iyi, ortalama, en kötü puanı ve geçersiz sayısı | `GenerationStats` |
-| Fitness | Bir genoma verilen puan | Faz 3 |
+| Fitness | Bir genoma verilen puan: ilerleme eksi devrilme ve havada kalma cezaları | `WalkingFitness`, `FitnessSettings` |
+| Ölçüm | Benzetim boyunca toplanan ilerleme, devrik ve havada süreler | `FitnessTracker`, `Measurement` |
+| Erken durdurma | 5. saniyede ilerlememiş bireyi durdurmak; kalan süreyi son hâliyle geçirmiş sayılır (K-23) | `FitnessTracker` |
+| Deney yapılandırması | Bir deneyin bütün ayarları; hatalı dosya deney başlamadan reddedilir | `ExperimentConfig`, `ConfigLoader`, `SimSettings` |
+| Genom dosyası | Bir genomun JSON hâli; yazılıp aynen geri okunur | `GenomeFile` |
+| Koşu klasörü | Bir deneyin çıktıları; eski koşular ezilmez | `RunDirectory`, `ResultWriter` |
 | Değerlendirme | Genomu 15 s benzetip ölçmek | Faz 5 |
 
 Kaynaklar `unity/CreatureEvo/Assets/Scripts/` altındadır. Kararların gerekçesi: [kararlar.md](kararlar.md).

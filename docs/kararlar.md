@@ -156,3 +156,10 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** `sessions/teaching/faz-NN/` altında fazı baştan sona anlatan bir `00-genel.md` ve ondan bağlantı verilen, okuma sırasıyla numaralı commit dosyaları (`01-<konu>.md` ...) bulunur. İkisini de faz sonunda `teacher` yazar (K-21).
 - **Neden:** Kullanıcının tercihi. Tek klasörde büyük resim görünmüyordu ve okuma sırası belli değildi.
 - **Alternatifler:** Tarihe göre adlandırılmış tek klasör (önceki düzen).
+
+## K-25: Yapılandırma ve genom dosyaları katı okunur (2026-12-25)
+
+- **Karar:** Bilinmeyen, yinelenen ya da yanlış türde alan hatadır; bütün hatalar alan yollarıyla tek mesajda listelenir. Sinüs kontrolcüsünde `nn_hidden` verilmesi de hatadır. Genom dosyasında bunlara ek olarak eksik alan ve şablondan farklı yapı reddedilir. Genom dosyasının alan adları: `joint {axis, min, max}`, `sine {amplitude, phase, offset}`; `face` ve `axis` koddaki enum adlarıdır.
+- **Neden:** Yazım yanlışı sessizce varsayılan değere dönerse saatler süren bir deney yanlış ayarla koşar ve sonuçtan anlaşılmaz.
+- **Alternatifler:** Bilinmeyen alanı uyarıyla geçmek (toplu koşuda uyarıyı kimse görmez). Json.NET'in sınıfa doğrudan çevirmesi (`"10"` ve `10.0` tam sayı sayılır, ilk hatada durur).
+- **SRS/SDD'ye etkisi:** Alan adları tasarım belgesinden alındı, SDD Ek A'daki örnekle tek tek karşılaştırılmadı.

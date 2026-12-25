@@ -170,3 +170,18 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** Kullanıcı fazı başlatınca plan, adımlar, denetim, denetim düzeltmeleri ve öğretme dosyaları ara onay olmadan yapılır; tek rapor en sonda verilir. Denetim düzeltmelerini mimar (ana oturum) tasarlar, `coder` yazar. K-19'daki durma koşulları geçerlidir. Faz `devir` becerisiyle kapanır; sonraki faz yeni oturumda başlar.
 - **Neden:** Kullanıcının tercihi. K-19 adım onayını kaldırmıştı, ama faz planının onay bekleyip beklemediği ve düzeltmeleri kimin yazdığı açık değildi. Yeni oturum temiz bağlamla başlar; gereken her şey dosyalardadır.
 - **Alternatifler:** Faz planını kodlamadan önce kullanıcıya onaylatmak. Fazları aynı oturumda sürdürmek (konuşma uzadıkça özetlenir, ayrıntı kaybolur).
+
+## K-27: Yaratığın parçaları yalnızca zeminle çarpışır (2026-12-25)
+
+- **Karar:** Bütün yaratık parçaları tek bir fizik katmanındadır (8) ve her gövde bu katmanı `excludeLayers` ile dışlar. Bir yaratığın parçaları birbiriyle, yaratıklar da birbiriyle çarpışmaz.
+- **Neden:** Bağlantı noktaları bağımsız çekildiği için rastgele genomda bacaklar iç içe başlayabilir. Çarpışma açık olsaydı motor onları ilk adımda sertçe iterdi; bu hem D1'i bozar hem de evrimin yararlanacağı bir açık olur. K-03'teki 32 katman sınırı burada sorun değil, çünkü bütün yaratıklar aynı katmanı paylaşır.
+- **Bedeli:** Bacaklar birbirinin ve gövdenin içinden geçebilir; videoda görünebilir.
+- **Alternatifler:** İç içe başlayan genomu geçersiz saymak (rastgele popülasyonun büyük bölümü elenebilir). Çarpışmayı açık bırakmak.
+- **SRS/SDD'ye etkisi:** SDD TK-05'teki katmanla ayırma, yaratık başına bir katman yerine tek ortak katmanla yapılabilir.
+
+## K-28: "Havada" hiçbir parçanın zemine değmemesidir (2026-12-25)
+
+- **Karar:** `t_havada`, dokuz parçanın hiçbirinin en alçak noktası zemine 0,02 m'den yakın değilken artar.
+- **Neden:** Tasarım belgesi bunu tanımlamıyor. Yalnızca ayaklara bakılsaydı sırtüstü düşen yaratık hem devrik hem havada sayılır, iki kez cezalanırdı.
+- **Alternatifler:** Hiçbir ayağın zemine değmemesi.
+- **SRS/SDD'ye etkisi:** SDD'nin kendi tanımı kontrol edilmedi; farklıysa ya da yoksa belgeye bu tanım yazılmalı.

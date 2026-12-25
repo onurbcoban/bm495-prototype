@@ -15,7 +15,7 @@ from deney import OUT, PLACEMENTS, ROOT, SEEDS, configs
 from ozet import num, rows, runs, seconds
 
 CHARTS = ROOT / "docs" / "grafikler"
-COLORS = ("#257de0", "#f47230", "#00b894")
+COLORS = ("#257de0", "#f47230", "#00b894", "#7820b6", "#931a1a")
 INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 NAMES = {"lanes20": "Şerit, 20 m", "lanes0": "Aralık 0", "scenes": "Ayrı sahneler"}
 # The figure is designed at 960 x 540 pixels and saved at twice that, 200 dpi.
@@ -100,9 +100,11 @@ def evrim(runs):
         axes.xaxis.set_major_locator(MaxNLocator(integer=True))
         for _, seed, run in found:
             data = rows(run / "generations.csv")
-            # shortcut: three colours, so seeds 1 and 4 share one; add colours when a set has more seeds.
+            # shortcut: five colours, so seeds 1 and 6 share one; add colours when a set has more seeds.
             axes.plot([int(row["generation"]) for row in data], [float(row[column]) for row in data],
-                      color=COLORS[(seed - 1) % len(COLORS)], label=f"Tohum {seed}", linewidth=LINE)
+                      color=COLORS[(seed - 1) % len(COLORS)], label=f"Tohum {seed}", linewidth=LINE,
+                      # A line of one point is invisible.
+                      marker="o" if len(data) == 1 else None, markersize=8 * PX)
     panels[0].set_ylabel("Fitness")
     legend(fig, *panels[0].get_legend_handles_labels())
     return fig

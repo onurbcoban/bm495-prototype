@@ -23,6 +23,18 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 - **Sonuç:** —
 - **Belgeye etkisi:** —
 - **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** 100 yaratık, tek sahne, 750 adım yaklaşık 1,7–1,9 s (Ryzen 5 5600, editör; kurulum ve fitness hesabı hariç).
+- **Ön ölçüm (Faz 5, 2026-12-25; asıl deney Faz 6'da):** Gerçek `Evaluator` ile, kurulum dahil, 100 rastgele sinüs genomu (tohum 1), Ryzen 5 5600, editör, üçer koşu. Hepsi 1 dakikanın çok altında.
+
+  | Yerleşim | K | Erken durdurma kapalı | Erken durdurma açık |
+  |---|---|---|---|
+  | Şerit, 20 m aralık | 100 | 1,8 s | 0,9 s |
+  | Şerit, 20 m aralık | 10 | 3,4 s | 1,6 s |
+  | Tek sahne, aralık 0 (hepsi aynı noktada) | 100 | 3,1 s | 1,4–1,8 s |
+  | Tek sahne, aralık 0 | 10 | 3,5 s | 1,5 s |
+  | Ayrı sahneler | 100 | 10,3–10,8 s | 3,0 s |
+  | Ayrı sahneler | 10 | 8,3–9,8 s | 2,8 s |
+
+  Erken durdurma rastgele genomların 94–95'ini durdurdu; evrim ilerledikçe durdurulan azalacağı için süre sol sütuna yaklaşır.
 
 ## D3: Tekrarlanabilirlik
 
@@ -30,7 +42,14 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 - **Yöntem:** —
 - **Sonuç:** —
 - **Belgeye etkisi:** —
-- **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** Referans yaratık aynı süreçte iki kez çalıştırıldığında 750 adımın hepsinde konum bit düzeyinde aynı. Ayrı iki Unity sürecinde de son konum yazdırılan bütün basamaklarda aynı. Farklı konum ve grup büyüklüğü denenmedi.
+- **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** Referans yaratık aynı süreçte iki kez çalıştırıldığında 750 adımın hepsinde konum bit düzeyinde aynı. Ayrı iki Unity sürecinde de son konum yazdırılan bütün basamaklarda aynı.
+- **Ön ölçüm (Faz 5, 2026-12-25; asıl deney Faz 6'da):** Aynı genomun puanı **şerit yerleşiminde konuma bağlı**, ayrı sahnelerde değil. Erken durdurma kapalı, 750 adım.
+  - 100 rastgele genom, 100 şerit: 97'sinin sonucu ayrı sahnedekinden farklı. Fitness farkı ortanca 0,002, ortalama 0,09, en çok 6,5. En iyi 10 genomun 9'u iki yerleşimde ortak.
+  - Referans yaratık 100 şeritte 100 farklı sonuç veriyor: Δx −2,91 m ile +1,59 m arasında, 48 şeritte bir süre devrik, fitness −6,9 ile +1,0 arasında. Ayrı sahnelerde 100 kopyanın hepsi aynı (Δx −0,70 m).
+  - Ayrı sahnelerde sonuç grup büyüklüğüne bağlı değil. Şeritte aynı şeridin sonucu grup büyüklüğüyle değişmiyor; genomun hangi şeride düştüğü değiştiriyor.
+  - Bütün yaratıklar tek sahnede aynı noktaya konunca (aralık 0; birbirleriyle çarpışmıyorlar, K-27) sonuç ayrı sahnelerle bit düzeyinde aynı ve yaklaşık üç kat hızlı.
+  - Biten ya da kararsız olan komşu kimsenin sonucunu değiştirmiyor.
+  - Nedeni büyük olasılıkla `float` yuvarlaması: konumun son basamağı z büyüdükçe kabalaşıyor, temaslı hareket küçük farkı büyütüyor. Sınanmadı.
 
 ## D4: Ayakta durma (H4)
 

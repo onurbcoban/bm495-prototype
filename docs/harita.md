@@ -151,6 +151,7 @@ flowchart LR
     subgraph n_Evo_Core["Evo.Core"]
         n_Evo_CoreEvo_Core["<b>Evo.Core</b><br/>CoreInfo<br/>Rng<br/>Seeds"]
         n_Evo_CoreEvo_Core_Controllers["<b>Evo.Core.Controllers</b><br/>ControllerFactory<br/>IController<br/>NeuralController<br/>SineController"]
+        n_Evo_CoreEvo_Core_Fitness["<b>Evo.Core.Fitness</b><br/>FitnessSettings<br/>FitnessTracker<br/>Measurement<br/>WalkingFitness"]
         n_Evo_CoreEvo_Core_GA["<b>Evo.Core.GA</b><br/>Diversity<br/>GaSettings<br/>GenerationStats<br/>GeneticAlgorithm<br/>MutationSettings<br/>Operators"]
         n_Evo_CoreEvo_Core_Genomes["<b>Evo.Core.Genomes</b><br/>Axis<br/>ControllerGene<br/>ControllerKind<br/>Face<br/>GeneRange<br/>Genome<br/>GenomeBounds<br/>GenomeFactory<br/>PartGene<br/>QuadrupedTemplate"]
     end
@@ -173,13 +174,13 @@ flowchart LR
 
 | Assembly | Public tip |
 |---|---|
-| Evo.Core | 23 |
+| Evo.Core | 27 |
 | Evo.EditorTools | 0 |
 | Evo.Runner | 0 |
 | Evo.Sim | 0 |
 
 | Test assembly | Test dosyası |
 |---|---|
-| Evo.Core.Tests | 15 |
+| Evo.Core.Tests | 16 |
 | Evo.Sim.Tests | 1 |
 <!-- auto:end -->

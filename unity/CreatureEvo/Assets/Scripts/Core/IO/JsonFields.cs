@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -11,6 +12,11 @@ namespace Evo.Core.IO
     // Reads a JSON object field by field. A bad field leaves its target untouched and adds one error.
     internal sealed class JsonFields
     {
+        // Json.NET reads 010 as octal 8. Strings and comments are matched first so their text is skipped.
+        private static readonly Regex NonJsonNumber = new Regex(
+            @"""(?:[^""\\]|\\.)*""|'(?:[^'\\]|\\.)*'|//[^\r\n]*|/\*[\s\S]*?\*/|(?<![\w.+-])(?<bad>-?(?:0[0-9xX]|\.[0-9])[\w.+-]*)",
+            RegexOptions.Compiled);
+
         private readonly JObject _obj;
         private readonly string _path;
         private readonly List<string> _errors;
@@ -28,6 +34,10 @@ namespace Evo.Core.IO
 
         public static JObject ParseObject(string json)
         {
+            Match bad = NonJsonNumber.Matches(json).Cast<Match>().FirstOrDefault(m => m.Groups["bad"].Success);
+            if (bad != null)
+                throw new ArgumentException("Invalid JSON: " + bad.Value + " is not a valid number.");
+
             JToken root;
             try
             {
@@ -43,7 +53,9 @@ namespace Evo.Core.IO
             }
             catch (JsonException e)
             {
-                throw new ArgumentException("Invalid JSON: " + e.Message);
+                string path = (e as JsonReaderException)?.Path;
+                string prefix = string.IsNullOrEmpty(path) ? "Invalid JSON: " : path + ": invalid JSON: ";
+                throw new ArgumentException(prefix + e.Message);
             }
 
             return root as JObject ?? throw new ArgumentException("Invalid JSON: the root must be an object.");
@@ -130,7 +142,7 @@ namespace Evo.Core.IO
         public void ReportUnknown()
         {
             foreach (JProperty property in _obj.Properties().Where(p => !_read.Contains(p.Name)))
-                Error(property.Name, "unknown field");
+                Error(property.Name.Replace('\r', ' ').Replace('\n', ' '), "unknown field");
             foreach (JsonFields child in _children)
                 child.ReportUnknown();
         }

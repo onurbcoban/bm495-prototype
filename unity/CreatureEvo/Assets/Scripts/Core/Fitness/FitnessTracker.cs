@@ -18,9 +18,9 @@ namespace Evo.Core.Fitness
         {
             _settings = settings;
             _stepSeconds = stepSeconds;
-            _totalSteps = ToSteps(settings.Duration);
-            _warmupStep = ToSteps(settings.Warmup);
-            _earlyStopStep = ToSteps(settings.EarlyStopTime);
+            _totalSteps = (int)StepCount(settings.Duration, stepSeconds);
+            _warmupStep = (int)StepCount(settings.Warmup, stepSeconds);
+            _earlyStopStep = (int)StepCount(settings.EarlyStopTime, stepSeconds);
         }
 
         public bool Done => _invalid || _stoppedEarly || _steps >= _totalSteps;
@@ -86,6 +86,8 @@ namespace Evo.Core.Fitness
             };
         }
 
-        private int ToSteps(double seconds) => (int)Math.Ceiling(seconds / _stepSeconds - StepTolerance);
+        // A double, so that a count too large for an int can still be compared.
+        internal static double StepCount(double seconds, double stepSeconds) =>
+            Math.Ceiling(seconds / stepSeconds - StepTolerance);
     }
 }

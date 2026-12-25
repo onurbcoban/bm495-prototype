@@ -82,11 +82,9 @@ namespace Evo.Core.IO
             JsonFields controller = root.Object("controller");
             string type = null;
             controller.Read("type", ref type, v => v == "sine" || v == "nn", "must be \"sine\" or \"nn\"");
-            // Without the type it is unknown which fields the rest of the file should have.
-            if (type == null)
-                ThrowIfAny(errors);
-
-            Genome genome = ReadController(controller, type == "nn");
+            // Without a usable type the weights tell which fields to expect, so the rest is still checked.
+            bool net = type == null ? controller.Has("weights") : type == "nn";
+            Genome genome = ReadController(controller, net);
 
             JsonFields[] parts = root.Objects("parts", T.PartCount);
             if (parts != null)

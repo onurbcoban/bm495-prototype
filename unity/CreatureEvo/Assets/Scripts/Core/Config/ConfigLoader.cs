@@ -105,12 +105,24 @@ namespace Evo.Core.Config
         private static void CheckTimes(JsonFields root, ExperimentConfig config)
         {
             FitnessSettings fitness = config.Fitness;
-            if (fitness.Warmup >= fitness.Duration)
+            // Times are compared as step counts: different seconds can fall on the same step and measure nothing.
+            double dt = config.Sim.TimeStep;
+            double duration = FitnessTracker.StepCount(fitness.Duration, dt);
+            double warmup = FitnessTracker.StepCount(fitness.Warmup, dt);
+            if (warmup >= duration)
                 root.Error("fitness.warmup", "must be less than fitness.duration");
             if (config.Sim.TimeStep > fitness.Warmup)
                 root.Error("sim.time_step", "must not exceed fitness.warmup");
-            if (fitness.EarlyStop && (fitness.EarlyStopTime <= fitness.Warmup || fitness.EarlyStopTime >= fitness.Duration))
+            if (fitness.EarlyStop && (FitnessTracker.StepCount(fitness.EarlyStopTime, dt) <= warmup
+                || fitness.EarlyStopTime >= fitness.Duration))
                 root.Error("early_stop.time", "must be between fitness.warmup and fitness.duration (both exclusive)");
+            if (duration > int.MaxValue)
+                root.Error("sim.time_step", "gives more steps in fitness.duration than can be counted");
+            // Otherwise the penalties could push a valid individual below an invalid one.
+            double limit = -(double)fitness.InvalidFitness;
+            if ((fitness.FallenWeight + fitness.AirborneWeight) * fitness.Duration >= limit)
+                root.Error("fitness", FormattableString.Invariant(
+                    $"(w_fallen + w_airborne) * duration must be less than {limit}"));
         }
 
         private static void AtLeastOne(JsonFields fields, string name, ref int target) =>

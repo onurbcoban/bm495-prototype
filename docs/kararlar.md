@@ -271,3 +271,11 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Neden:** İkisi de makinedeki Python 3.14'te kuruluydu. OpenCV, Windows'un kendi kodlayıcısıyla (Media Foundation) H.264 mp4 yazabiliyor; ffmpeg gerekmiyor.
 - **Bedeli:** Video yazımı Windows'a bağlı. 15 saniyelik video yaklaşık 35 MB (deneme videosundan hesap); `experiments/videos/` git'e girmez.
 - **Alternatifler:** Kütüphanesiz SVG (eksen ve açıklama kodu bize kalır). ffmpeg (dosya küçülür, ayrıca kurulması gerekir).
+
+## K-39: Yürüme puanı D5'ten önce kısa bir denemeyle seçilir (2026-12-25)
+
+- **Karar:** D5'ten önce iki ölçü eklenir: gövdenin yere değdiği süre ve yere değen parçaların kayma mesafesi. Dört puan 10 nesil × 3 tohumla denenir: bugünkü (SDD Eş. 5.4), gövde teması cezalı, kayma cezalı, ikisi birden. Neyin "yürüme" sayılacağının ölçütü ve ceza ağırlıkları koşudan önce yazılır. Ölçütü sağlayan en sade puan D5'te kullanılır; hiçbiri sağlamazsa kullanıcıya sorulur. Kararı kullanıcı verdi.
+- **Neden:** D3'ün en iyi üç yaratığı H5'in 5 m'sini geçiyor ama yürümüyor: ikisi bir ayağını, biri gövdesini sürekli yerde kaydırıyor (`bulgular.md` D5). Bugünkü puan bunu yürümeden ayıramıyor. Hangi cezanın yeteceği ölçülmedi; fazla büyük bir kayma cezası yaratığa yerinde durmayı öğretebilir.
+- **Bedeli:** Yaklaşık 13 dakika koşu (12 koşu; D3'te 10 nesil 66 s sürdü) ve yeni ölçülerin kodu, testleri ve denetimi. D1–D3 bugünkü puanla ölçüldü; onların sonuçları değişmez, ama fitness değerleri D5'inkilerle karşılaştırılamaz.
+- **Alternatifler:** İki cezayı denemeden eklemek (ağırlık ölçülmeden seçilir). Yalnızca gövde temasını devrilme saymak (1. ve 3. tohumun ayak kaydırmasını engellemez). Puanı değiştirmeyip temas ve kaymayı raporlamak.
+- **SRS/SDD'ye etkisi:** SDD Eş. 5.4, SRS FR-FT-01 ve Plan H5; seçilen puanla birlikte `revizyon-onerileri.md`'ye yazılır.

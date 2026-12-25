@@ -155,6 +155,7 @@ flowchart LR
         n_Evo_CoreEvo_Core_Fitness["<b>Evo.Core.Fitness</b><br/>FitnessSettings<br/>FitnessTracker<br/>Measurement<br/>WalkingFitness"]
         n_Evo_CoreEvo_Core_GA["<b>Evo.Core.GA</b><br/>Diversity<br/>GaSettings<br/>GenerationStats<br/>GeneticAlgorithm<br/>MutationSettings<br/>Operators"]
         n_Evo_CoreEvo_Core_Genomes["<b>Evo.Core.Genomes</b><br/>Axis<br/>ControllerGene<br/>ControllerKind<br/>Face<br/>GeneRange<br/>Genome<br/>GenomeBounds<br/>GenomeFactory<br/>PartGene<br/>QuadrupedTemplate"]
+        n_Evo_CoreEvo_Core_IO["<b>Evo.Core.IO</b><br/>GenomeFile"]
     end
     subgraph n_Evo_EditorTools["Evo.EditorTools"]
         n_Evo_EditorTools_empty["henüz tip yok"]
@@ -175,13 +176,13 @@ flowchart LR
 
 | Assembly | Public tip |
 |---|---|
-| Evo.Core | 31 |
+| Evo.Core | 32 |
 | Evo.EditorTools | 0 |
 | Evo.Runner | 0 |
 | Evo.Sim | 0 |
 
 | Test assembly | Test dosyası |
 |---|---|
-| Evo.Core.Tests | 17 |
+| Evo.Core.Tests | 18 |
 | Evo.Sim.Tests | 1 |
 <!-- auto:end -->

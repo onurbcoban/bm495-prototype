@@ -83,6 +83,12 @@ namespace Evo.Core.IO
                     t => (double)t, "a finite number", valid, rule);
         }
 
+        public void Read(string name, ref float target)
+        {
+            if (Take(name, out JToken token))
+                Set(name, token, ref target, IsFiniteFloat(token), ToFloat, "a finite number");
+        }
+
         public void Read(string name, ref string target, Func<string, bool> valid = null, string rule = null)
         {
             if (Take(name, out JToken token))
@@ -93,12 +99,31 @@ namespace Evo.Core.IO
         public JsonFields Object(string name)
         {
             bool present = Take(name, out JToken token);
-            if (present && !(token is JObject))
-                Error(name, "must be an object, got " + Text(token));
+            return Child(name, token, present);
+        }
 
-            var child = new JsonFields(token as JObject ?? new JObject(), _path + name + ".", _errors, _required && token is JObject);
-            _children.Add(child);
-            return child;
+        // Null when the value is not an array of the given length; a bad element is NaN and adds one error.
+        public float[] Numbers(string name, int? length = null)
+        {
+            JArray array = Array(name, length);
+            if (array == null)
+                return null;
+
+            var values = new float[array.Count];
+            for (int i = 0; i < values.Length; i++)
+            {
+                values[i] = float.NaN;
+                Set(name + "[" + i + "]", array[i], ref values[i], IsFiniteFloat(array[i]), ToFloat, "a finite number");
+            }
+
+            return values;
+        }
+
+        // Null when the value is not an array of the given length, so its items are not read at all.
+        public JsonFields[] Objects(string name, int length)
+        {
+            JArray array = Array(name, length);
+            return array?.Select((token, i) => Child(name + "[" + i + "]", token, true)).ToArray();
         }
 
         // Call once on the root, after every field has been read.
@@ -108,6 +133,31 @@ namespace Evo.Core.IO
                 Error(property.Name, "unknown field");
             foreach (JsonFields child in _children)
                 child.ReportUnknown();
+        }
+
+        private JsonFields Child(string name, JToken token, bool present)
+        {
+            if (present && !(token is JObject))
+                Error(name, "must be an object, got " + Text(token));
+
+            var child = new JsonFields(token as JObject ?? new JObject(), _path + name + ".", _errors, _required && token is JObject);
+            _children.Add(child);
+            return child;
+        }
+
+        private JArray Array(string name, int? length)
+        {
+            if (!Take(name, out JToken token))
+                return null;
+
+            if (!(token is JArray array))
+                Error(name, "must be an array, got " + Text(token));
+            else if (length != null && array.Count != length)
+                Error(name, "must have " + length + " items, got " + array.Count);
+            else
+                return array;
+
+            return null;
         }
 
         private bool Take(string name, out JToken token)
@@ -140,6 +190,12 @@ namespace Evo.Core.IO
         private static string Text(JToken token) => token.ToString(Formatting.None);
 
         private static string Digits(JToken token) => Convert.ToString(((JValue)token).Value, CultureInfo.InvariantCulture);
+
+        private static float ToFloat(JToken token) => (float)(double)token;
+
+        // Checked after the narrowing, which turns a huge double into infinity.
+        private static bool IsFiniteFloat(JToken token) =>
+            (token.Type == JTokenType.Integer || token.Type == JTokenType.Float) && IsFinite(ToFloat(token));
 
         private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
     }

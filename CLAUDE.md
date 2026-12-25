@@ -5,7 +5,7 @@ Goal: test the assumptions in the project's SRS/SDD with experiments D1-D6 and p
 
 - Design: `docs/superpowers/specs/2026-12-06-prototip-design.md`
 - Plans: `docs/superpowers/plans/00-genel-plan.md` (phases + status), one file per phase
-- Findings: `docs/bulgular.md`. Decisions: `docs/kararlar.md`
+- Findings: `docs/bulgular.md`. Decisions: `docs/kararlar.md`. What the creatures did over time: `docs/surec.md` (add a section after every evolution experiment, K-40)
 - Project map: `docs/harita.md` (manual sections + generated section), viewable as `docs/harita.html`
 
 ## Commands

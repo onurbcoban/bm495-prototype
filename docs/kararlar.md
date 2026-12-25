@@ -279,3 +279,10 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Bedeli:** Yaklaşık 13 dakika koşu (12 koşu; D3'te 10 nesil 66 s sürdü) ve yeni ölçülerin kodu, testleri ve denetimi. D1–D3 bugünkü puanla ölçüldü; onların sonuçları değişmez, ama fitness değerleri D5'inkilerle karşılaştırılamaz.
 - **Alternatifler:** İki cezayı denemeden eklemek (ağırlık ölçülmeden seçilir). Yalnızca gövde temasını devrilme saymak (1. ve 3. tohumun ayak kaydırmasını engellemez). Puanı değiştirmeyip temas ve kaymayı raporlamak.
 - **SRS/SDD'ye etkisi:** SDD Eş. 5.4, SRS FR-FT-01 ve Plan H5; seçilen puanla birlikte `revizyon-onerileri.md`'ye yazılır.
+
+## K-40: Süreç aşama aşama kaydedilir (2026-12-26)
+
+- **Karar:** Yaratıkların zaman içinde ne yaptığı `docs/surec.md`'de tutulur: devrilme, sürünme, kayma ve yürüme aşamaları, nesillere göre, resim ve sayıyla. Kötü sonuçlar da yazılır, sonradan silinmez. Her evrim deneyinden sonra bir bölüm eklenir. İsteyen kullanıcı.
+- **Neden:** Son nesle bakmak evrimin nasıl ilerlediğini göstermiyor. "İlerliyor ama yürümüyor" gibi ara durumlar puanın neden değiştiğini anlatıyor; rapor ve sunum bunu ister. `bulgular.md` varsayımlara göre düzenli, zamana göre değil.
+- **Bedeli:** Her deneyden sonra en iyinin değiştiği nesillerin videosu üretilir (video başına yaklaşık 17 s, 36 MB; git'e girmez) ve resimler depoya girer (tohum başına yaklaşık 0,3 MB).
+- **Alternatifler:** Yalnızca son neslin videosu (ara durumlar kaybolur). Bütün nesillerin videosu (en iyi çoğu nesilde aynı kaldığı için tekrar).

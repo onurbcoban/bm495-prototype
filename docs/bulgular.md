@@ -11,7 +11,9 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 - **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** Ryzen 5 5600, Unity editörü, PlayMode testi, Ek A'nın sürücü değerleri.
   - Referans yaratık 750 adım kararlı; en büyük eğim 5,7°, ısınmadan sonra hiç havada kalmadı.
   - 100 rastgele sinüs genomunun (tohum 1) hiçbiri kararsız olmadı. Sınır 50 m/s; 3 m/s olsaydı 46'sı kararsız sayılırdı.
-  - Referans yaratık ileri gitmiyor: 15 s sonunda x = −0,66 m. Yani geri gidiyor; nedeni incelenmedi.
+  - Referans yaratık ileri gitmiyor: 15 s sonunda x = −0,66 m. Bunun nedeni işaret hatası değil: Ek A'daki yürüyüş ön-arka tam simetrik (ön ve arka bacağın hedefleri her adımda birbirinin eksi işaretlisi, fark 0°), yani bir ileri yönü yok. Kayma yönü ayara göre değişiyor: 0,5 Hz'de +1,22 m, 2 Hz'de −0,14 m.
+  - Simetri diz sapmasıyla bozulunca yön ortaya çıkıyor: bütün dizlerde `offset` −0,2 iken +1,52 m, +0,2 iken −0,76 m (en büyük eğim 13°). ±0,4 ve ±0,6'da işaret aynı kalıyor ama yaratık devriliyor.
+  - **Sonuç çözücü yineleme sayısına çok duyarlı:** referans, varsayılan 6 yinelemede ayakta kalıyor (5,7°); 12, 30 ve 60'ta devriliyor (en büyük eğim 107–180°). Her ayar tek yaratıkla bir kez denendi, geçici bir testle; test depoda yok.
   - Çarpışma dışlanmasaydı iç içe başlayan bacaklar 12 rad'ı aşan açılara savruluyordu (K-27).
 
 ## D2: Değerlendirme hızı

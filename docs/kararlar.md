@@ -164,3 +164,9 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Neden:** Yazım yanlışı sessizce varsayılan değere dönerse saatler süren bir deney yanlış ayarla koşar ve sonuçtan anlaşılmaz.
 - **Alternatifler:** Bilinmeyen alanı uyarıyla geçmek (toplu koşuda uyarıyı kimse görmez). Json.NET'in sınıfa doğrudan çevirmesi (`"10"` ve `10.0` tam sayı sayılır, ilk hatada durur).
 - **SRS/SDD'ye etkisi:** Alan adları tasarım belgesinden alındı, SDD Ek A'daki örnekle tek tek karşılaştırılmadı.
+
+## K-26: Başlatılan faz, planı dahil onay beklemeden biter (2026-12-25)
+
+- **Karar:** Kullanıcı fazı başlatınca plan, adımlar, denetim, denetim düzeltmeleri ve öğretme dosyaları ara onay olmadan yapılır; tek rapor en sonda verilir. Denetim düzeltmelerini mimar (ana oturum) tasarlar, `coder` yazar. K-19'daki durma koşulları geçerlidir.
+- **Neden:** Kullanıcının tercihi. K-19 adım onayını kaldırmıştı, ama faz planının onay bekleyip beklemediği ve düzeltmeleri kimin yazdığı açık değildi.
+- **Alternatifler:** Faz planını kodlamadan önce kullanıcıya onaylatmak.

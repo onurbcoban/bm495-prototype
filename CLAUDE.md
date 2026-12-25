@@ -40,13 +40,14 @@ python tools/harita.py --check   # exit 1 if the generated section is behind the
 
 - Session start: read the "Son durum" section of `docs/superpowers/plans/00-genel-plan.md` first; it is the handoff note.
 - Work from the current phase file only; do not read other phase files unless needed.
-- One step = one focused change (about 150 lines or less) + its test run + commit. Continue to the next step without waiting; report to the user at the end of the phase.
+- Once the user starts a phase, run it to the end without waiting for approval, its plan file included: plan, steps, audit, audit fixes, teaching files, then one report to the user.
+- One step = one focused change (about 150 lines or less) + its test run + commit.
 - Stop and ask only for: a new package or dependency, a decision that affects scope or the SRS/SDD, or a test still failing after two attempts.
 - Roles (K-19):
   - The main session (Opus 5.6) is the architect: it writes interface, behaviour, edge cases and test list into the phase file before any code.
   - The `coder` agent (Sonnet 5.6) implements the step, tests first. The main session writes code itself only for fixes of a few lines.
   - The main session reviews the diff and reruns the tests itself; the coder's report is not evidence. Then it commits.
-  - At the end of a phase the `phase-auditor` agent (Opus 5.6, fresh context) tests the phase from the specification. Give it only spec sections and public signatures: no opinions, no earlier results. The main session classifies each finding (code bug, unclear spec, wrong test); the phase closes only when code bugs are fixed.
+  - At the end of a phase the `phase-auditor` agent (Opus 5.6, fresh context) tests the phase from the specification. Give it only spec sections and public signatures: no opinions, no earlier results. The main session classifies each finding (code bug, unclear spec, wrong test) and designs the fixes in the phase file; they are then coded, reviewed and committed like any other step. The phase closes only when code bugs are fixed.
   - After the audit fixes are committed, the `teacher` agent (Sonnet 5.6) writes the phase's teaching files. The main session checks their numbers, paths and claims against the code.
 - Use other subagents where they clearly help (independent research, broad search). Only one Unity batch run at a time: agents that run Unity work in sequence.
 - Claude may run `git add` and `git commit` in this repo without asking (overrides the global no-commit rule). Commit after a step passes its check; stage only that step's files.

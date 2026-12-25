@@ -1,7 +1,9 @@
 using Evo.Core;
+using Evo.Core.Config;
 using Evo.Core.Genomes;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Evo.Sim.Tests
 {
@@ -133,6 +135,32 @@ namespace Evo.Sim.Tests
             creature.Destroy();
 
             Assert.IsFalse(Physics.CheckBox(centre, Vector3.one, Quaternion.identity, mask));
+        }
+
+        [Test]
+        public void Given_a_local_scene_the_creature_lives_only_there()
+        {
+            Scene scene = SceneManager.CreateScene("BuilderTest",
+                new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            Creature creature = null;
+            try
+            {
+                creature = CreatureBuilder.Build(GenomeFactory.Reference(), new SimSettings(), Vector3.up, scene);
+                Assert.AreEqual(scene, creature.Parts[0].gameObject.scene);
+                float height = creature.Position.y;
+
+                Simulate(10);
+                Assert.AreEqual(height, creature.Position.y);
+
+                for (int i = 0; i < 10; i++)
+                    scene.GetPhysicsScene().Simulate(0.02f);
+                Assert.Less(creature.Position.y, height);
+            }
+            finally
+            {
+                creature?.Destroy();
+                SceneManager.UnloadSceneAsync(scene);
+            }
         }
     }
 }

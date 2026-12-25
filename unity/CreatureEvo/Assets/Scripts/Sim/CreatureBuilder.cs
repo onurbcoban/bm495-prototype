@@ -1,6 +1,7 @@
 using Evo.Core.Config;
 using Evo.Core.Genomes;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Evo.Sim
 {
@@ -8,8 +9,8 @@ namespace Evo.Sim
     {
         public const int CreatureLayer = 8;
 
-        // origin: the ground point under the torso centre.
-        public static Creature Build(Genome genome, SimSettings settings, Vector3 origin)
+        // origin: the ground point under the torso centre. scene: the active scene when not given.
+        public static Creature Build(Genome genome, SimSettings settings, Vector3 origin, Scene scene = default)
         {
             var parts = new ArticulationBody[genome.Parts.Count];
             PartGene torso = genome.Parts[0];
@@ -17,6 +18,9 @@ namespace Evo.Sim
             // Inactive until complete, so the joint tree is built once.
             var root = new GameObject("Creature");
             root.SetActive(false);
+            // Before any body is added, so that it joins that scene's physics.
+            if (scene.IsValid())
+                SceneManager.MoveGameObjectToScene(root, scene);
             root.transform.position = origin + Vector3.up
                 * (QuadrupedTemplate.SpawnClearance + LongestLeg(genome) + torso.SizeY / 2f);
             parts[0] = AddBody(root, torso);

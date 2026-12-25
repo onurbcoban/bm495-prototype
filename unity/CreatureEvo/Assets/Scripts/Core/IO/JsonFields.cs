@@ -1,0 +1,146 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+namespace Evo.Core.IO
+{
+    // Reads a JSON object field by field. A bad field leaves its target untouched and adds one error.
+    internal sealed class JsonFields
+    {
+        private readonly JObject _obj;
+        private readonly string _path;
+        private readonly List<string> _errors;
+        private readonly bool _required;
+        private readonly HashSet<string> _read = new HashSet<string>();
+        private readonly List<JsonFields> _children = new List<JsonFields>();
+
+        public JsonFields(JObject obj, string path, List<string> errors, bool required)
+        {
+            _obj = obj;
+            _path = path;
+            _errors = errors;
+            _required = required;
+        }
+
+        public static JObject ParseObject(string json)
+        {
+            JToken root;
+            try
+            {
+                // Json.NET would otherwise turn date-like text into dates.
+                using (var reader = new JsonTextReader(new StringReader(json)) { DateParseHandling = DateParseHandling.None })
+                {
+                    root = JToken.Load(reader, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+                    // Load stops after the first value; reading on makes the reader reject trailing text.
+                    while (reader.Read())
+                        if (reader.TokenType != JsonToken.Comment)
+                            throw new ArgumentException("Invalid JSON: unexpected text after the document.");
+                }
+            }
+            catch (JsonException e)
+            {
+                throw new ArgumentException("Invalid JSON: " + e.Message);
+            }
+
+            return root as JObject ?? throw new ArgumentException("Invalid JSON: the root must be an object.");
+        }
+
+        public bool Has(string name) => _obj.Property(name) != null;
+
+        public void Error(string name, string message) => _errors.Add(_path + name + ": " + message);
+
+        public void Read(string name, ref bool target)
+        {
+            if (Take(name, out JToken token))
+                Set(name, token, ref target, token.Type == JTokenType.Boolean, t => (bool)t, "true or false");
+        }
+
+        public void Read(string name, ref int target, Func<int, bool> valid = null, string rule = null)
+        {
+            if (Take(name, out JToken token))
+                Set(name, token, ref target,
+                    token.Type == JTokenType.Integer && int.TryParse(Digits(token), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _),
+                    t => (int)t, "an integer", valid, rule);
+        }
+
+        public void Read(string name, ref ulong target)
+        {
+            if (Take(name, out JToken token))
+                Set(name, token, ref target,
+                    token.Type == JTokenType.Integer && ulong.TryParse(Digits(token), NumberStyles.None, CultureInfo.InvariantCulture, out _),
+                    t => ulong.Parse(Digits(t), CultureInfo.InvariantCulture), "an integer between 0 and " + ulong.MaxValue);
+        }
+
+        public void Read(string name, ref double target, Func<double, bool> valid = null, string rule = null)
+        {
+            if (Take(name, out JToken token))
+                Set(name, token, ref target,
+                    (token.Type == JTokenType.Integer || token.Type == JTokenType.Float) && IsFinite((double)token),
+                    t => (double)t, "a finite number", valid, rule);
+        }
+
+        public void Read(string name, ref string target, Func<string, bool> valid = null, string rule = null)
+        {
+            if (Take(name, out JToken token))
+                Set(name, token, ref target, token.Type == JTokenType.String, t => (string)t, "a string", valid, rule);
+        }
+
+        // A missing or mistyped object reads as empty and optional, so its fields are not reported one by one.
+        public JsonFields Object(string name)
+        {
+            bool present = Take(name, out JToken token);
+            if (present && !(token is JObject))
+                Error(name, "must be an object, got " + Text(token));
+
+            var child = new JsonFields(token as JObject ?? new JObject(), _path + name + ".", _errors, _required && token is JObject);
+            _children.Add(child);
+            return child;
+        }
+
+        // Call once on the root, after every field has been read.
+        public void ReportUnknown()
+        {
+            foreach (JProperty property in _obj.Properties().Where(p => !_read.Contains(p.Name)))
+                Error(property.Name, "unknown field");
+            foreach (JsonFields child in _children)
+                child.ReportUnknown();
+        }
+
+        private bool Take(string name, out JToken token)
+        {
+            _read.Add(name);
+            if (_obj.TryGetValue(name, StringComparison.Ordinal, out token))
+                return true;
+
+            if (_required)
+                Error(name, "missing");
+            return false;
+        }
+
+        private void Set<T>(string name, JToken token, ref T target, bool typeOk, Func<JToken, T> convert, string type,
+            Func<T, bool> valid = null, string rule = null)
+        {
+            if (!typeOk)
+            {
+                Error(name, "must be " + type + ", got " + Text(token));
+                return;
+            }
+
+            T value = convert(token);
+            if (valid != null && !valid(value))
+                Error(name, rule + ", got " + Text(token));
+            else
+                target = value;
+        }
+
+        private static string Text(JToken token) => token.ToString(Formatting.None);
+
+        private static string Digits(JToken token) => Convert.ToString(((JValue)token).Value, CultureInfo.InvariantCulture);
+
+        private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
+    }
+}

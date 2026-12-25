@@ -63,7 +63,9 @@ flowchart TD
     Stats --> Out
     Genome -->|"GenomeFile"| Out
     Out --> Summary["tools/ozet.py:<br/>D1-D3 tabloları"]
-    Out -.-> Plot["analysis/: grafik<br/>oynatma: video<br/>Faz 7"]
+    Out --> Plot["tools/grafik.py:<br/>D2 ve evrim grafikleri"]
+    Out -->|"best/ genomu"| Replay["Replay, FrameRecorder:<br/>aynı Evaluator, PNG kareleri"]
+    Replay --> Video["tools/video.py: mp4"]
 ```
 
 ## 3. Genom modeli
@@ -187,7 +189,7 @@ flowchart LR
         n_Evo_EditorTools_empty["henüz tip yok"]
     end
     subgraph n_Evo_Runner["Evo.Runner"]
-        n_Evo_RunnerEvo_Runner["<b>Evo.Runner</b><br/>Cli<br/>ExperimentRunner"]
+        n_Evo_RunnerEvo_Runner["<b>Evo.Runner</b><br/>Cli<br/>ExperimentRunner<br/>Replay"]
     end
     subgraph n_Evo_Sim["Evo.Sim"]
         n_Evo_SimEvo_Sim["<b>Evo.Sim</b><br/>Creature<br/>CreatureBuilder<br/>Evaluator"]
@@ -204,11 +206,11 @@ flowchart LR
 |---|---|
 | Evo.Core | 34 |
 | Evo.EditorTools | 0 |
-| Evo.Runner | 2 |
+| Evo.Runner | 3 |
 | Evo.Sim | 3 |
 
 | Test assembly | Test dosyası |
 |---|---|
 | Evo.Core.Tests | 25 |
-| Evo.Sim.Tests | 22 |
+| Evo.Sim.Tests | 23 |
 <!-- auto:end -->

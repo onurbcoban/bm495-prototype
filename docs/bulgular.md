@@ -24,6 +24,7 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
   - Referansın 100 şeritte devrilen kopya sayısı: N = 6'da 48, 12'de 96, 30 ve üstünde 100. 6'da ayakta kalması büyük olasılıkla çözücünün eksik yakınsamasından; ayrıca sınanmadı.
   - **Denenen çareler işe yaramadı** (tohum 1, geçici betik, depoda yok; çözücü türü koşunun `config.json`'unda görünmüyor; ρ aynı ayarın 255'ine karşı): TGS çözücü ρ(60) = 0,314 ve 255'te 1000 genomun 60'ı kararsız; 0,01 s adım ρ(60) = 0,726, süre iki kat; yumuşak sürücü (sertlik 300, sönüm 30) ρ(60) = 0,726. 255 yinelemede 0,02 s ile 0,01 s adım arasında da ρ = 0,591.
   - **Seçim:** N = 255 (K-36). Çözücünün yakınsadığı kanıtlanmadı; bulunan bir yürüyüş bu ayar için geçerlidir. D5'in en iyi yaratığı N = 60'ta da denenecek.
+  - **Video (Faz 7):** referans yaratık N = 255'te ilk 2,5 saniyede takla atıp sırtüstü kalıyor, bacaklarını havada sallıyor. Üretmek için: `python tools/video.py experiments/out/d3-ref-solo_*/best/gen_0000.json` (klasörün tam adıyla).
 - **Belgeye etkisi:** TK-01'in kararlılık varsayımı doğrulandı. SDD fizik adımının yanında çözücü türünü ve yineleme sayısını da sabitlemeli; H4 ve H5'in sonuçları bu ayarla birlikte verilmeli (`revizyon-onerileri.md`).
 - **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** Ryzen 5 5600, Unity editörü, PlayMode testi, Ek A'nın sürücü değerleri.
   - Referans yaratık 750 adım kararlı; en büyük eğim 5,7°, ısınmadan sonra hiç havada kalmadı.
@@ -50,6 +51,8 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
   | 25 | 20,4 (20,4–20,9) | 21,5 (20,7–21,8) | 32,5 (31,8–33,6) |
   | 50 | 11,2 (11,1–11,9) | 13,5 (13,0–13,7) | 33,4 (32,7–34,2) |
   | 100 | 8,1 (8,0–8,2) | **10,3 (10,1–10,6)** | 33,6 (33,5–33,8) |
+
+  ![D2: grup büyüklüğüne göre süre](grafikler/d2-sure.png)
 
   - Evrimde kullanılan ayar (aralık 0, K = 100) 10,3 s; ayrı sahnelerden 3,3 kat hızlı, sonucu aynı (D3).
   - Tek sahnede grup büyüdükçe süre kısalıyor; ayrı sahnelerde K süreyi değiştirmiyor.
@@ -85,7 +88,9 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
     | 2 | 95 / 100 | 0,769 | 9 | 0,009 | 6,404 |
     | 3 | 99 / 100 | 0,888 | 10 | 0,008 | 3,092 |
 
-  - **D5 için ön gözlem:** 10 nesilde en iyi yaratıklar 2. saniyeden sonraki 13 saniyede 5,68, 5,78 ve 5,25 m ilerledi; en çok 0,02 s devrik kaldılar, hiç havada kalmadılar. Hareketleri henüz izlenmedi (Faz 7) ve başka ayarda denenmedi.
+  - **D5 için ön gözlem:** 10 nesilde en iyi yaratıklar 2. saniyeden sonraki 13 saniyede 5,68, 5,78 ve 5,25 m ilerledi; en çok 0,02 s devrik kaldılar, hiç havada kalmadılar. Hareketleri Faz 7'de izlendi: üçü de yürümüyor, yerde kayan bir noktanın üstünde ilerliyor (D5'in ön gözlemi). Başka ayarda denenmedi.
+
+    ![D3: üç tohumun fitness eğrileri](grafikler/d3-evo-evrim.png)
   - Başka bir makinede ya da başka bir build ile tekrarlanabilirlik sınanmadı.
 - **Belgeye etkisi:** NFR-01 aynı makine ve build için karşılanıyor. "Konumdan bağımsız" cümlesi ancak bütün yaratıklar aynı noktadan başlarsa ya da ayrı sahnelerde benzetilirse doğru; K-33 doğrulandı (`revizyon-onerileri.md`).
 - **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** Referans yaratık aynı süreçte iki kez çalıştırıldığında 750 adımın hepsinde konum bit düzeyinde aynı. Ayrı iki Unity sürecinde de son konum yazdırılan bütün basamaklarda aynı.
@@ -114,6 +119,17 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 - **Yöntem:** —
 - **Sonuç:** —
 - **Belgeye etkisi:** —
+- **Ön gözlem (Faz 7, 2026-12-25; asıl deney Faz 8a'da):** D3'ün 10 nesillik koşularının en iyi yaratıkları oynatıldı (`tools/video.py`; fitness kayıttakiyle birebir aynı) ve ölçüldü. **Üçü de 13 saniyede 5 m'yi geçiyor, ama hiçbiri yürümüyor:** hep yerde duran bir nokta yaratığın hızıyla kayıyor, bir bacak da itiyor. Öbür bacaklar yere değmiyor; tek istisna 2. tohumun sarı bacağı (sürenin %14'ü).
+
+  | Tohum | Hız | Gövde eğimi, ortalama | Sürekli yerde olan parça | O parçanın kayma hızı | İten bacak: yerde kaldığı süre, kalkış sayısı |
+  |---|---|---|---|---|---|
+  | 1 | 0,44 m/s | 47° | mavi ayak, %99,7 | 0,45 m/s | kırmızı, %69, 38 |
+  | 2 | 0,44 m/s | 50° | **gövde**, %100 | 0,52 m/s | yeşil, %62, 32 |
+  | 3 | 0,40 m/s | 4° | mavi ayak, %100 | 0,42 m/s | yeşil, %66, 27 |
+
+  - Renkler videodaki bacak renkleri. Ölçüm 2.–15. saniye arası, her adımda; "yerde" = parçanın en alçak noktası 2 cm'nin altında (`ContactHeight`), kayma hızı = o noktanın yatay hızı. Geçici bir PlayMode testiyle ölçüldü, test depoda yok.
+  - Fitness bunu göremiyor: yalnızca ilerlemeye, 60°'yi aşan eğime ve havada kalmaya bakıyor. 2. tohum gövdesini yerde sürürken eğimi 60°'nin altında kaldığı için ceza almıyor (toplam 0,02 s).
+  - 100 nesilde yürüyüşe dönüşüp dönüşmediği bilinmiyor.
 
 ## D6: RL ile GA karşılaştırması
 

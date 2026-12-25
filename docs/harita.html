@@ -83,7 +83,9 @@ flowchart TD
     Stats --&gt; Out
     Genome --&gt;|&quot;GenomeFile&quot;| Out
     Out --&gt; Summary[&quot;tools/ozet.py:&lt;br/&gt;D1-D3 tabloları&quot;]
-    Out -.-&gt; Plot[&quot;analysis/: grafik&lt;br/&gt;oynatma: video&lt;br/&gt;Faz 7&quot;]
+    Out --&gt; Plot[&quot;tools/grafik.py:&lt;br/&gt;D2 ve evrim grafikleri&quot;]
+    Out --&gt;|&quot;best/ genomu&quot;| Replay[&quot;Replay, FrameRecorder:&lt;br/&gt;aynı Evaluator, PNG kareleri&quot;]
+    Replay --&gt; Video[&quot;tools/video.py: mp4&quot;]
 ```
 
 </div>
@@ -219,7 +221,7 @@ flowchart LR
         n_Evo_EditorTools_empty[&quot;henüz tip yok&quot;]
     end
     subgraph n_Evo_Runner[&quot;Evo.Runner&quot;]
-        n_Evo_RunnerEvo_Runner[&quot;&lt;b&gt;Evo.Runner&lt;/b&gt;&lt;br/&gt;Cli&lt;br/&gt;ExperimentRunner&quot;]
+        n_Evo_RunnerEvo_Runner[&quot;&lt;b&gt;Evo.Runner&lt;/b&gt;&lt;br/&gt;Cli&lt;br/&gt;ExperimentRunner&lt;br/&gt;Replay&quot;]
     end
     subgraph n_Evo_Sim[&quot;Evo.Sim&quot;]
         n_Evo_SimEvo_Sim[&quot;&lt;b&gt;Evo.Sim&lt;/b&gt;&lt;br/&gt;Creature&lt;br/&gt;CreatureBuilder&lt;br/&gt;Evaluator&quot;]
@@ -236,13 +238,13 @@ flowchart LR
 |---|---|
 | Evo.Core | 34 |
 | Evo.EditorTools | 0 |
-| Evo.Runner | 2 |
+| Evo.Runner | 3 |
 | Evo.Sim | 3 |
 
 | Test assembly | Test dosyası |
 |---|---|
 | Evo.Core.Tests | 25 |
-| Evo.Sim.Tests | 22 |
+| Evo.Sim.Tests | 23 |
 &lt;!-- auto:end --&gt;
 </div>
 </section>

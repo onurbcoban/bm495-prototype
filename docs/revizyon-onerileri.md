@@ -29,3 +29,5 @@ Belgelerin (Literatür Taraması ve Proje Planı, SRS 1.0, SDD 1.0) 6 Aralık 20
 ## Tasarım sırasında bulunanlar
 
 1. **Erken durdurma, ilerlemeyi cezalandırıyor (2026-12-25).** SDD 5.4'e göre 5. saniyede durdurulan bireyin puanı o ana kadarki ölçümlerle hesaplanıyor. w₁ = 0,5 iken 2. saniyede devrilip hiç ilerlemeyen birey −1,5, devrilip 0,2 m ilerleyen ve bu yüzden durdurulmayan birey −6,3 alıyor. Öneri: durdurulan birey kalan süreyi son hâliyle geçirmiş sayılsın (bkz. K-23). İlgili yerler: SRS FR-FT-05, SDD 5.4.
+2. **Yaratıkları ayırmak için tek katman yeter (2026-12-25).** SDD TK-05 yaratıkları fizik katmanlarıyla ayırıyor; yaratık başına bir katman 32 sınırına takılır. Bütün yaratıklar tek ortak katmanda durup o katmanla çarpışmayı dışlarsa sınır sorun olmuyor. Aynı kural bir yaratığın kendi parçalarının çarpışmasını da kapatır; bu da belgeye yazılmalı (bkz. K-27).
+3. **"Havada" tanımı (2026-12-25).** Prototipte `t_havada`, hiçbir parça zemine 0,02 m'den yakın değilken artıyor. SDD'nin kendi tanımı kontrol edilmedi; yoksa ya da yalnızca ayaklara bakıyorsa bu tanım yazılmalı (bkz. K-28).

@@ -40,7 +40,8 @@ python tools/harita.py --check   # exit 1 if the generated section is behind the
 
 - Session start: read the "Son durum" section of `docs/superpowers/plans/00-genel-plan.md` first; it is the handoff note.
 - Work from the current phase file only; do not read other phase files unless needed.
-- Once the user starts a phase, run it to the end without waiting for approval, its plan file included: plan, steps, audit, audit fixes, teaching files, then one report to the user.
+- Once the user starts a phase, run it to the end without waiting for approval, its plan file included: plan, steps, audit, audit fixes, teaching files, then the `devir` skill and one report to the user.
+- One phase per session: do not start the next phase in the same session. The report ends with the prompt that starts it in a new one. Commit the tracked docs that `devir` changes (this repo's commit rule overrides the skill's read-only git step).
 - One step = one focused change (about 150 lines or less) + its test run + commit.
 - Stop and ask only for: a new package or dependency, a decision that affects scope or the SRS/SDD, or a test still failing after two attempts.
 - Roles (K-19):

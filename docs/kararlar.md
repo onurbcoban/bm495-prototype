@@ -167,6 +167,6 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 
 ## K-26: Başlatılan faz, planı dahil onay beklemeden biter (2026-12-25)
 
-- **Karar:** Kullanıcı fazı başlatınca plan, adımlar, denetim, denetim düzeltmeleri ve öğretme dosyaları ara onay olmadan yapılır; tek rapor en sonda verilir. Denetim düzeltmelerini mimar (ana oturum) tasarlar, `coder` yazar. K-19'daki durma koşulları geçerlidir.
-- **Neden:** Kullanıcının tercihi. K-19 adım onayını kaldırmıştı, ama faz planının onay bekleyip beklemediği ve düzeltmeleri kimin yazdığı açık değildi.
-- **Alternatifler:** Faz planını kodlamadan önce kullanıcıya onaylatmak.
+- **Karar:** Kullanıcı fazı başlatınca plan, adımlar, denetim, denetim düzeltmeleri ve öğretme dosyaları ara onay olmadan yapılır; tek rapor en sonda verilir. Denetim düzeltmelerini mimar (ana oturum) tasarlar, `coder` yazar. K-19'daki durma koşulları geçerlidir. Faz `devir` becerisiyle kapanır; sonraki faz yeni oturumda başlar.
+- **Neden:** Kullanıcının tercihi. K-19 adım onayını kaldırmıştı, ama faz planının onay bekleyip beklemediği ve düzeltmeleri kimin yazdığı açık değildi. Yeni oturum temiz bağlamla başlar; gereken her şey dosyalardadır.
+- **Alternatifler:** Faz planını kodlamadan önce kullanıcıya onaylatmak. Fazları aynı oturumda sürdürmek (konuşma uzadıkça özetlenir, ayrıntı kaybolur).

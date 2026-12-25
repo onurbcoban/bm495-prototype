@@ -35,7 +35,7 @@ namespace Evo.Core.GA
             // OrderByDescending is stable, so the lower index wins a tie as in the tournament.
             var next = Enumerable.Range(0, population.Count)
                 .OrderByDescending(i => fitness[i])
-                .Take(settings.EliteCount)
+                .Take(Math.Min(settings.EliteCount, settings.PopulationSize))
                 .Select(i => population[i].Clone())
                 .ToList();
 

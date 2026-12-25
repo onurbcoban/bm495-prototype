@@ -72,6 +72,9 @@ namespace Evo.Core.Genomes
                 Transfer(ref lower.SizeX, genes, ref i, write);
                 Transfer(ref upper.JointLimit, genes, ref i, write);
                 Transfer(ref lower.JointLimit, genes, ref i, write);
+                if (!write)
+                    continue;
+
                 // One thickness gene gives a square cross section.
                 upper.SizeZ = upper.SizeX;
                 lower.SizeZ = lower.SizeX;

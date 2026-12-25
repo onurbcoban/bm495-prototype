@@ -46,6 +46,24 @@ class VideoTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             video.encode(self.root, self.root / "a.mp4")
 
+    def test_encode_writes_a_target_whose_name_has_turkish_letters(self):
+        write_frames(self.root / "frames", 10)
+        target = self.root / "out" / "\u015eule \u0131\u011f.mp4"
+        video.encode(self.root / "frames", target)
+        self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_a_failed_encode_keeps_the_old_video_and_leaves_nothing_behind(self):
+        write_frames(self.root / "frames", 10)
+        # A frame of another size is dropped by the writer.
+        cv2.imwrite(str(self.root / "frames" / "frame_0005.png"), np.zeros((360, 640, 3), np.uint8))
+        target = self.root / "out" / "a.mp4"
+        target.parent.mkdir()
+        target.write_bytes(b"old")
+        with self.assertRaises(RuntimeError):
+            video.encode(self.root / "frames", target)
+        self.assertEqual(list(target.parent.iterdir()), [target])
+        self.assertEqual(target.read_bytes(), b"old")
+
     def test_render_runs_the_player_with_graphics_and_encodes_its_frames(self):
         genome = self.root / "d3-evo_s1" / "best" / "gen_0009.json"
         commands = []

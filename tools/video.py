@@ -3,10 +3,12 @@
 Usage: python tools/video.py <genome.json> [<genome.json> ...]
 """
 import argparse
+import contextlib
 import tempfile
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 from deney import PLAYER, PLAYER_LOG, ROOT, call
 
@@ -15,34 +17,42 @@ VIDEOS = ROOT / "experiments" / "videos"
 FRAME_RATE = 25
 
 
+def picture(path):
+    # cv2.imread cannot open a path with non-ASCII letters on Windows.
+    return cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_COLOR)
+
+
 def encode(frames, target):
     """Write the PNG files of a directory, in name order, as an H.264 MP4."""
-    paths = sorted(Path(frames).glob("*.png"))
+    paths = sorted(Path(frames).resolve().glob("*.png"))
     if not paths:
         raise ValueError(f"no frames in {frames}")
-    target = Path(target)
+    target = Path(target).resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
-    # So that an old video cannot pass the check below.
-    target.unlink(missing_ok=True)
-    height, width = cv2.imread(str(paths[0])).shape[:2]
-    writer = cv2.VideoWriter(str(target), cv2.CAP_MSMF, cv2.VideoWriter_fourcc(*"H264"),
-                             FRAME_RATE, (width, height))
-    try:
-        if not writer.isOpened():
-            raise RuntimeError(f"cannot open a video writer for {target}")
-        for path in paths:
-            writer.write(cv2.imread(str(path)))
-    finally:
-        writer.release()
+    height, width = picture(paths[0]).shape[:2]
+    # The video classes have the same limit as cv2.imread, so they get a relative ASCII name.
+    # Only a complete video replaces the target.
+    part = "part.mp4"
+    with tempfile.TemporaryDirectory(dir=target.parent) as folder, contextlib.chdir(folder):
+        writer = cv2.VideoWriter(part, cv2.CAP_MSMF, cv2.VideoWriter_fourcc(*"H264"),
+                                 FRAME_RATE, (width, height))
+        try:
+            if not writer.isOpened():
+                raise RuntimeError(f"cannot open a video writer for {target}")
+            for path in paths:
+                writer.write(picture(path))
+        finally:
+            writer.release()
 
-    # OpenCV does not report write errors, so read the file back.
-    capture = cv2.VideoCapture(str(target))
-    count = 0
-    while capture.grab():
-        count += 1
-    capture.release()
-    if count != len(paths):
-        raise RuntimeError(f"{target} has {count} frames, expected {len(paths)}")
+        # OpenCV does not report write errors, so read the file back.
+        capture = cv2.VideoCapture(part)
+        count = 0
+        while capture.grab():
+            count += 1
+        capture.release()
+        if count != len(paths):
+            raise RuntimeError(f"{target} would have {count} frames, expected {len(paths)}")
+        Path(part).replace(target)
 
 
 def render(genome):

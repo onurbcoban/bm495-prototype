@@ -208,3 +208,10 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 
 - **Neden:** Dört adımlık Faz 3 oturumunun bağlamı en çok 264 bin token'a çıktı; otomatik özetleme sınırı 400 bin. Deneyler denetimden geçmiş kodla koşmalıdır, yoksa bulunan bir hata sonuçları geçersiz kılar.
 - **Alternatifler:** Tek fazı birden çok oturuma yaymak (yarım faz devredilir, denetim en sona kalır). Özetleme sınırını 1 milyona çıkarmak (her çağrı daha uzun bağlamı yeniden okur).
+
+## K-31: Çözücü yineleme sayısı D1'de ölçülerek seçilir (2026-12-25)
+
+- **Karar:** D1'e bir tarama eklenir: referans yaratık ve rastgele genomlar 6, 12, 30 ve 60 çözücü yinelemesiyle çalıştırılır. Yineleme sayısı bu sonuca göre D2, D3 ve D5'ten önce seçilir. Referans yaratığın yürüyüşü tasarım belgesinin Ek A'sındaki gibi kalır.
+- **Neden:** Kullandığımız 6, Unity'nin varsayılanıdır; bilerek seçilmedi. Ön denemede referans yaratık 6'da ayakta kaldı, 12, 30 ve 60'ta devrildi (tek yaratık, birer koşu; `bulgular.md` D1). Fizik yeterince doğru çözülmüyorsa evrim gerçek bir yürüyüş yerine çözücü hatasından yararlanan bir hareket bulabilir. Sayı sonradan değişirse D2'nin süreleri ve D5'in sonuçları geçersiz kalabilir.
+- **Referans neden değişmiyor:** Görevi D1–D3'te sabit bir ölçü olmak. Yürüyüşü ön-arka simetrik olduğu için bir ileri yönü yok, ama bu deneyler için yürümesi gerekmiyor.
+- **Alternatifler:** 6'da kalmak (sonuçların ayara bağlı olduğu bilinerek). Taramasız yüksek bir sayı seçmek (hesap süresi boşa artabilir). Referansa diz sapması verip yürütmek (sunum için sonra yapılabilir; −0,2 ile 1,52 m gitti).

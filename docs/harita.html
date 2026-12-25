@@ -187,7 +187,7 @@ flowchart LR
         n_Evo_CoreEvo_Core_Fitness[&quot;&lt;b&gt;Evo.Core.Fitness&lt;/b&gt;&lt;br/&gt;FitnessSettings&lt;br/&gt;FitnessTracker&lt;br/&gt;Measurement&lt;br/&gt;WalkingFitness&quot;]
         n_Evo_CoreEvo_Core_GA[&quot;&lt;b&gt;Evo.Core.GA&lt;/b&gt;&lt;br/&gt;Diversity&lt;br/&gt;GaSettings&lt;br/&gt;GenerationStats&lt;br/&gt;GeneticAlgorithm&lt;br/&gt;MutationSettings&lt;br/&gt;Operators&quot;]
         n_Evo_CoreEvo_Core_Genomes[&quot;&lt;b&gt;Evo.Core.Genomes&lt;/b&gt;&lt;br/&gt;Axis&lt;br/&gt;ControllerGene&lt;br/&gt;ControllerKind&lt;br/&gt;Face&lt;br/&gt;GeneRange&lt;br/&gt;Genome&lt;br/&gt;GenomeBounds&lt;br/&gt;GenomeFactory&lt;br/&gt;PartGene&lt;br/&gt;QuadrupedTemplate&quot;]
-        n_Evo_CoreEvo_Core_IO[&quot;&lt;b&gt;Evo.Core.IO&lt;/b&gt;&lt;br/&gt;GenomeFile&quot;]
+        n_Evo_CoreEvo_Core_IO[&quot;&lt;b&gt;Evo.Core.IO&lt;/b&gt;&lt;br/&gt;GenomeFile&lt;br/&gt;ResultWriter&lt;br/&gt;RunDirectory&quot;]
     end
     subgraph n_Evo_EditorTools[&quot;Evo.EditorTools&quot;]
         n_Evo_EditorTools_empty[&quot;henüz tip yok&quot;]
@@ -208,14 +208,14 @@ flowchart LR
 
 | Assembly | Public tip |
 |---|---|
-| Evo.Core | 32 |
+| Evo.Core | 34 |
 | Evo.EditorTools | 0 |
 | Evo.Runner | 0 |
 | Evo.Sim | 0 |
 
 | Test assembly | Test dosyası |
 |---|---|
-| Evo.Core.Tests | 18 |
+| Evo.Core.Tests | 19 |
 | Evo.Sim.Tests | 1 |
 &lt;!-- auto:end --&gt;
 </div>

@@ -117,15 +117,45 @@ namespace Evo.Sim.Tests
             Assert.AreEqual(0, BodyCount());
         }
 
+        [Test]
+        public void Separate_scenes_give_every_copy_the_single_lane_result()
+        {
+            var genomes = new[] { GenomeFactory.Reference(), GenomeFactory.Reference(), GenomeFactory.Reference() };
+
+            Measurement lane = Evaluate(new[] { GenomeFactory.Reference() }, 1)[0];
+            Measurement[] results = Evaluate(genomes, 3, placement: Placement.Scenes);
+
+            for (int i = 0; i < results.Length; i++)
+                AssertSame(lane, results[i], $"copy {i}");
+        }
+
+        [Test]
+        public void Separate_scenes_do_not_depend_on_the_group_size()
+        {
+            List<Genome> genomes = RandomGenomes(12);
+
+            Measurement[] whole = Evaluate(genomes, 12, placement: Placement.Scenes);
+
+            foreach (int groupSize in new[] { 5, 1 })
+            {
+                Measurement[] split = Evaluate(genomes, groupSize, placement: Placement.Scenes);
+                for (int i = 0; i < whole.Length; i++)
+                    AssertSame(whole[i], split[i], $"group size {groupSize}, genome {i}");
+            }
+        }
+
+        private static readonly Placement[] Placements = { Placement.Lanes, Placement.Scenes };
+
         [UnityTest]
-        public IEnumerator Dispose_unloads_the_scenes()
+        public IEnumerator Dispose_unloads_the_scenes([ValueSource(nameof(Placements))] Placement placement)
         {
             // Scenes disposed by earlier tests are only gone after a frame.
             for (int frame = 0; frame < 10; frame++)
                 yield return null;
             int before = SceneManager.sceneCount;
-            var evaluator = new Evaluator(new SimSettings(), new FitnessSettings());
-            Assert.Greater(SceneManager.sceneCount, before);
+            var evaluator = new Evaluator(new SimSettings { Placement = placement, GroupSize = 4 },
+                new FitnessSettings());
+            Assert.AreEqual(before + (placement == Placement.Scenes ? 4 : 1), SceneManager.sceneCount);
 
             evaluator.Dispose();
             for (int frame = 0; frame < 10 && SceneManager.sceneCount != before; frame++)
@@ -135,9 +165,9 @@ namespace Evo.Sim.Tests
         }
 
         private static Measurement[] Evaluate(IReadOnlyList<Genome> genomes, int groupSize,
-            FitnessSettings fitness = null)
+            FitnessSettings fitness = null, Placement placement = Placement.Lanes)
         {
-            using var evaluator = new Evaluator(new SimSettings { GroupSize = groupSize },
+            using var evaluator = new Evaluator(new SimSettings { GroupSize = groupSize, Placement = placement },
                 fitness ?? new FitnessSettings());
             return evaluator.Evaluate(genomes);
         }

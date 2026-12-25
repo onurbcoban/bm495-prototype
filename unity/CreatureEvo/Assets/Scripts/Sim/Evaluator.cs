@@ -18,15 +18,20 @@ namespace Evo.Sim
 
         private readonly SimSettings _sim;
         private readonly FitnessSettings _fitness;
-        private readonly Scene _scene;
+        // One shared by all lanes, or one per creature of a group.
+        private readonly Scene[] _scenes;
 
         public Evaluator(SimSettings sim, FitnessSettings fitness)
         {
             _sim = sim;
             _fitness = fitness;
-            _scene = SceneManager.CreateScene($"Evaluator{++_sceneCounter}",
-                new CreateSceneParameters(LocalPhysicsMode.Physics3D));
-            AddGround();
+            _scenes = new Scene[sim.Placement == Placement.Scenes ? sim.GroupSize : 1];
+            for (int i = 0; i < _scenes.Length; i++)
+            {
+                _scenes[i] = SceneManager.CreateScene($"Evaluator{++_sceneCounter}",
+                    new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+                AddGround(_scenes[i]);
+            }
         }
 
         // One measurement per genome, in the same order.
@@ -38,15 +43,20 @@ namespace Evo.Sim
             return results;
         }
 
-        public void Dispose() => SceneManager.UnloadSceneAsync(_scene);
+        public void Dispose()
+        {
+            foreach (Scene scene in _scenes)
+                SceneManager.UnloadSceneAsync(scene);
+        }
 
-        private void AddGround()
+        private void AddGround(Scene scene)
         {
             var ground = new GameObject("Ground");
-            SceneManager.MoveGameObjectToScene(ground, _scene);
+            SceneManager.MoveGameObjectToScene(ground, scene);
             // Top face at y = 0. Centred on z = 0 whatever the group size, or a lane's result would depend on it.
             ground.transform.position = new Vector3(0f, -GroundThickness / 2f, 0f);
-            double halfLength = (_sim.GroupSize - 1) * _sim.LaneSpacing + _sim.GroundMargin;
+            int lanes = _sim.Placement == Placement.Scenes ? 1 : _sim.GroupSize;
+            double halfLength = (lanes - 1) * _sim.LaneSpacing + _sim.GroundMargin;
             ground.AddComponent<BoxCollider>().size = new Vector3(
                 (float)(2 * _sim.GroundMargin), GroundThickness, (float)(2 * halfLength));
         }
@@ -57,22 +67,27 @@ namespace Evo.Sim
             // A finished creature is destroyed at once and its slot set to null.
             var creatures = new Creature[count];
             var trackers = new FitnessTracker[count];
+            bool separate = _sim.Placement == Placement.Scenes;
             try
             {
                 for (int i = 0; i < count; i++)
                 {
-                    var origin = new Vector3(0f, 0f, (float)(i * _sim.LaneSpacing));
-                    creatures[i] = CreatureBuilder.Build(genomes[first + i], _sim, origin, _scene);
+                    var origin = new Vector3(0f, 0f, separate ? 0f : (float)(i * _sim.LaneSpacing));
+                    creatures[i] = CreatureBuilder.Build(genomes[first + i], _sim, origin, _scenes[separate ? i : 0]);
                     trackers[i] = new FitnessTracker(_fitness, _sim.TimeStep);
                 }
 
-                PhysicsScene physics = _scene.GetPhysicsScene();
                 int running = count;
                 for (int n = 0; running > 0; n++)
                 {
                     foreach (Creature creature in creatures)
                         creature?.Drive(n * _sim.TimeStep);
-                    physics.Simulate((float)_sim.TimeStep);
+                    for (int s = 0; s < Math.Min(_scenes.Length, count); s++)
+                    {
+                        // A separate scene whose creature has finished has nothing left to move.
+                        if (!separate || creatures[s] != null)
+                            _scenes[s].GetPhysicsScene().Simulate((float)_sim.TimeStep);
+                    }
 
                     for (int i = 0; i < count; i++)
                     {

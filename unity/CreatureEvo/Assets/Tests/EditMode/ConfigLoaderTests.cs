@@ -40,7 +40,7 @@ namespace Evo.Core.Tests
             Assert.AreEqual(Placement.Lanes, c.Sim.Placement);
             Assert.AreEqual(100, c.Sim.GroupSize);
             Assert.AreEqual(0, c.Sim.LaneSpacing);
-            Assert.AreEqual(6, c.Sim.SolverIterations);
+            Assert.AreEqual(255, c.Sim.SolverIterations);
             Assert.AreEqual(1000, c.Sim.Stiffness);
             Assert.AreEqual(100, c.Sim.Damping);
             Assert.AreEqual(200, c.Sim.ForceLimit);

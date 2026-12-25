@@ -17,7 +17,7 @@ namespace Evo.Core.Tests
         {
             ExperimentConfig config = ConfigLoader.Parse("{\"id\":\"a\"}");
             Assert.That(config.Sim.LaneSpacing, Is.EqualTo(0.0));
-            Assert.That(config.Sim.SolverIterations, Is.EqualTo(6));
+            Assert.That(config.Sim.SolverIterations, Is.EqualTo(255));
             Assert.That(config.StartFromReference, Is.False);
         }
 

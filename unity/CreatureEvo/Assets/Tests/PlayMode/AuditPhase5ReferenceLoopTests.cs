@@ -15,8 +15,9 @@ namespace Evo.Sim.Tests
     {
         private static int sceneCount;
 
+        // The scenarios' creatures were chosen by how they move at 6 iterations (who falls, flies or outlives whom).
         public static SimSettings Sim(Placement placement, int groupSize) =>
-            new SimSettings { Placement = placement, GroupSize = groupSize, LaneSpacing = 20 };
+            new SimSettings { Placement = placement, GroupSize = groupSize, LaneSpacing = 20, SolverIterations = 6 };
 
         public static FitnessSettings Fit(double duration, double warmup) =>
             new FitnessSettings { Duration = duration, Warmup = warmup, EarlyStop = false };

@@ -5,9 +5,24 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 ## D1: Fizik kararlılığı
 
 - **Varsayım:** ArticulationBody ile kurulan eklemli yaratıklar kararlı çalışır (SDD TK-01, SRS FR-YF-06).
-- **Yöntem:** —
-- **Sonuç:** —
-- **Belgeye etkisi:** —
+- **Yöntem (Faz 6b, 2026-12-25):** Build, Ryzen 5 5600, fizik adımı 0,02 s, 15 s benzetim, erken durdurma kapalı. Çözücü yineleme sayısı N = 6, 12, 30, 60 ve 255 (Unity'nin üst sınırı) için: 3 tohum × 1000 rastgele sinüs genomu, aralık 0; aynı 1000 genom (tohum 1) 20 m aralıklı şeritte; referans yaratığın 100 kopyası 100 şeritte. Komutlar: `tools/deney.py d1`, `tools/ozet.py d1`.
+- **Sonuç: kararlılık varsayımı tuttu, ama sonuçlar çözücü ayarına bağlı.**
+  - **Kararsızlık yok:** 15.000 rastgele değerlendirmenin ve referansın 500 kopyasının hiçbiri kararsız olmadı (hedef: en az %95 geçerli). Sınır 50 m/s.
+  - **Sıralama yineleme sayısıyla değişiyor.** Aşağıdaki ρ, 1000 genomun fitness sırasının N = 255'teki sırayla uyumudur (Spearman; 1 = aynı sıra). Şerit tabanı, aynı genomların yalnızca konumu değişince kalan uyumdur (tohum 1).
+
+    | N | Devrilen | ρ(N, 255), üç tohum | En iyi %10'da ortak | Şerit tabanı ρ | 100 genom |
+    |---|---|---|---|---|---|
+    | 6 | %93,5 | 0,297–0,322 | %52–59 | 0,880 | 3,1 s |
+    | 12 | %94,8 | 0,374–0,448 | %64–65 | 0,898 | 3,0 s |
+    | 30 | %94,9 | 0,538–0,594 | %72–75 | 0,878 | 3,3 s |
+    | 60 | %94,7 | 0,655–0,691 | %78–84 | 0,866 | 3,9 s |
+    | 255 | %94,9 | — | — | 0,863 | 9,4 s |
+
+  - Koşudan önce konan eşik (ρ en az 0,90 ya da şerit tabanının en çok 0,02 altı) hiçbir N'de sağlanmadı. 60'ın en iyi yaratığı 255'te kötü olabiliyor: 3. tohumda +2,51'den −4,45'e.
+  - Referansın 100 şeritte devrilen kopya sayısı: N = 6'da 48, 12'de 96, 30 ve üstünde 100. 6'da ayakta kalması büyük olasılıkla çözücünün eksik yakınsamasından; ayrıca sınanmadı.
+  - **Denenen çareler işe yaramadı** (tohum 1, geçici betik, depoda yok; ρ aynı ayarın 255'ine karşı): TGS çözücü ρ(60) = 0,314 ve 255'te 1000 genomun 60'ı kararsız; 0,01 s adım ρ(60) = 0,726, süre iki kat; yumuşak sürücü (sertlik 300, sönüm 30) ρ(60) = 0,726. 255 yinelemede 0,02 s ile 0,01 s adım arasında da ρ = 0,591.
+  - **Seçim:** N = 255 (K-36). Çözücünün yakınsadığı kanıtlanmadı; bulunan bir yürüyüş bu ayar için geçerlidir. D5'in en iyi yaratığı N = 60'ta da denenecek.
+- **Belgeye etkisi:** TK-01'in kararlılık varsayımı doğrulandı. SDD fizik adımının yanında çözücü türünü ve yineleme sayısını da sabitlemeli; H4 ve H5'in sonuçları bu ayarla birlikte verilmeli (`revizyon-onerileri.md`).
 - **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** Ryzen 5 5600, Unity editörü, PlayMode testi, Ek A'nın sürücü değerleri.
   - Referans yaratık 750 adım kararlı; en büyük eğim 5,7°, ısınmadan sonra hiç havada kalmadı.
   - 100 rastgele sinüs genomunun (tohum 1) hiçbiri kararsız olmadı. Sınır 50 m/s; 3 m/s olsaydı 46'sı kararsız sayılırdı.

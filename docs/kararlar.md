@@ -248,3 +248,12 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Neden:** Değerlendirici edit modunda çalışamıyor (K-32); `-executeMethod` tam orada çalışır. Build'in ön denemede verdiği sonuç editörle bit düzeyinde aynı ve biraz daha hızlı (100 birey 2,5 s; editör 2,9 s). Koşu sürerken editör açık kalabilir.
 - **Bedeli:** Kod değişince build yenilenmelidir; `tools/deney.py` bunu her çalıştırmada kendisi yapar.
 - **Alternatifler:** `-executeMethod` ile play moduna geçip koşmak (geçişte kod yeniden yüklenir, durumu dosyada taşımak gerekir).
+
+## K-36: Çözücü yineleme sayısı 255 (2026-12-25)
+
+- **Karar:** D2, D3 ve D5 255 çözücü yinelemesiyle koşar; `solver_iterations` varsayılanı 6 yerine 255 olur. Çözücü türü (PGS) ve fizik adımı (0,02 s) değişmez. D5'in en iyi yaratığı N = 60'ta da denenir ve sonuç `bulgular.md`'ye yazılır. Kararı kullanıcı verdi.
+- **Neden:** D1'de önceden konan ölçütü (K-31) 6, 12, 30 ve 60'ın hiçbiri sağlamadı: 60'ın fitness sırası 255'inkiyle yalnızca 0,66–0,69 uyuşuyor. 255 Unity'nin kabul ettiği en yüksek değer; 100 yaratık 9,4 s sürüyor ve 60 s sınırının altında kalıyor.
+- **Bedeli:** Değerlendirme 60'a göre 2,4, 6'ya göre 3 kat yavaş; PlayMode testleri 48 s yerine 159 s sürüyor. 255'in yakınsadığı da kanıtlanmadı: 0,01 s adımla sıralama yine değişiyor (ρ = 0,59).
+- **Alternatifler:** N = 60 (hızlı, çözücü hatasından yararlanan yürüyüş riski daha yüksek). N = 6 (en hızlı, uyum 0,30–0,32). TGS çözücü (yineleme arttıkça kararsızlaşıyor: 255'te 60 / 1000). 0,01 s adım (süre iki kat, belgelerdeki 0,02 s değişir, daha doğru olduğunu gösteren ölçüm yok).
+- **Testlere etkisi:** Faz 5 denetiminin senaryoları 6 yinelemedeki hareketlere göre seçilmişti; ortak ayarları açıkça 6 yazar, beklentileri değişmedi.
+- **SRS/SDD'ye etkisi:** SDD fizik ayarlarına çözücü türü ve yineleme sayısı eklenmeli.

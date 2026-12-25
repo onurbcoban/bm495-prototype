@@ -109,3 +109,9 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** Mutasyon `phase` genini sınırın dışına taşırsa değer aralığın öbür ucundan devam eder; diğer genler sınıra kırpılır. `GeneRange.Wraps` bunu işaretler.
 - **Neden:** Faz döngüseldir; kırpma değerleri 0 ve 2π'de yığar.
 - **Alternatifler:** Bütün genleri kırpmak.
+
+## K-18: Commit'leri Claude atabilir (2026-12-25)
+
+- **Karar:** Claude, kontrolü geçen her adımdan sonra `git add` ve `git commit` çalıştırabilir. Mesaj yalnızca Conventional Commits başlığıdır; gövde ve imza satırı yazılmaz. Push dahil depoyu değiştiren diğer komutlar kullanıcıda kalır. K-10'daki git maddesinin yerini alır.
+- **Neden:** Kullanıcının tercihi; işin daha hızlı ilerlemesi.
+- **Alternatifler:** Commit'leri de kullanıcının çalıştırması (K-10).

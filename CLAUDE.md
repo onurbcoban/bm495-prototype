@@ -41,6 +41,9 @@ python tools/harita.py --check   # exit 1 if the generated section is behind the
 - Session start: read the "Son durum" section of `docs/superpowers/plans/00-genel-plan.md` first; it is the handoff note.
 - Work from the current phase file only; do not read other phase files unless needed.
 - One step = one focused change (about 150 lines or less) + its test run + a short report: what changed, test result, next step. Then stop and wait for approval ("devam").
+- Claude may run `git add` and `git commit` in this repo without asking (overrides the global no-commit rule). Commit after a step passes its check; stage only that step's files.
+- Commit messages are a header only: Conventional Commits, `type(scope): summary`, imperative, under 72 chars. No body, no footer, no Co-Authored-By or other attribution line.
+- Other commands that change the repository (push, pull, merge, rebase, reset, amend, branch, stash ...) stay with the user: suggest them, do not run them.
 - Before using a Unity API, verify it for Unity 6000.6 (docs or existing code); do not guess signatures or units.
 - When a decision changes or a new one is made, add an entry to `docs/kararlar.md` (date, decision, reason, alternatives).
 - Record experiment results in `docs/bulgular.md` (assumption, method, result, impact on SRS/SDD).

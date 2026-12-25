@@ -43,6 +43,8 @@ python tools/harita.py --check   # exit 1 if the generated section is behind the
 - One step = one focused change (about 150 lines or less) + its test run + a short report: what changed, test result, next step. Then stop and wait for approval ("devam").
 - Claude may run `git add` and `git commit` in this repo without asking (overrides the global no-commit rule). Commit after a step passes its check; stage only that step's files.
 - Commit messages are a header only: Conventional Commits, `type(scope): summary`, imperative, under 72 chars. No body, no footer, no Co-Authored-By or other attribution line.
+- After every commit, write a teaching file in Turkish following the `teach` skill: `sessions/teaching/YYYY-MM-DD-<slug>.md`, one per commit, with the commit hash in the frontmatter. Above the skill's checklist add "Anlatım": what was done, why, how it works with a worked example, where to look in the code, what to ask. Items start unchecked; tick one only after the user has answered it correctly.
+- Teaching files are local (gitignored): skip the skill's commit and push step. Do not start the quiz after a commit; run it when the user asks (`/teach <file>`).
 - Other commands that change the repository (push, pull, merge, rebase, reset, amend, branch, stash ...) stay with the user: suggest them, do not run them.
 - Before using a Unity API, verify it for Unity 6000.6 (docs or existing code); do not guess signatures or units.
 - When a decision changes or a new one is made, add an entry to `docs/kararlar.md` (date, decision, reason, alternatives).

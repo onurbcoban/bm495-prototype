@@ -160,6 +160,7 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 ## K-25: Yapılandırma ve genom dosyaları katı okunur (2026-12-25)
 
 - **Karar:** Bilinmeyen, yinelenen ya da yanlış türde alan hatadır; bütün hatalar alan yollarıyla tek mesajda listelenir. Sinüs kontrolcüsünde `nn_hidden` verilmesi de hatadır. Genom dosyasında bunlara ek olarak eksik alan ve şablondan farklı yapı reddedilir. Genom dosyasının alan adları: `joint {axis, min, max}`, `sine {amplitude, phase, offset}`; `face` ve `axis` koddaki enum adlarıdır.
+- **Denetimden sonra eklenen kurallar:** `010` gibi JSON'da olmayan sayı biçimleri reddedilir (Json.NET 8 okuyor). Isınma, erken durdurma ve süre farklı adımlara düşmelidir. `(w_fallen + w_airborne) · duration` 1.000.000'dan küçük olmalıdır; yoksa geçerli bir birey geçersiz bireyden düşük puan alabilir.
 - **Neden:** Yazım yanlışı sessizce varsayılan değere dönerse saatler süren bir deney yanlış ayarla koşar ve sonuçtan anlaşılmaz.
 - **Alternatifler:** Bilinmeyen alanı uyarıyla geçmek (toplu koşuda uyarıyı kimse görmez). Json.NET'in sınıfa doğrudan çevirmesi (`"10"` ve `10.0` tam sayı sayılır, ilk hatada durur).
 - **SRS/SDD'ye etkisi:** Alan adları tasarım belgesinden alındı, SDD Ek A'daki örnekle tek tek karşılaştırılmadı.

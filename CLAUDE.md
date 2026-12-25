@@ -59,6 +59,7 @@ python tools/harita.py --check   # exit 1 if the generated section is behind the
 - Record experiment results in `docs/bulgular.md` (assumption, method, result, impact on SRS/SDD).
 - Ask before adding any Unity package, NuGet/precompiled DLL, Python library or Python version.
 - After a step that adds or removes a public type or changes an asmdef, run `python tools/harita.py`. Update the map's manual sections (traceability table, glossary) when a step changes what they describe.
+- Before starting long work (an agent, an experiment, a multi-step fix), write a "Sürüyor" line in "Son durum": what is running, where its output goes, what to do if the session was cut off. Remove it when the work ends.
 - After each step, update "Son durum" in `00-genel-plan.md`. When a phase ends, also update its row in the phase table; write the next phase file only then.
 
 ## Do not read (token budget)

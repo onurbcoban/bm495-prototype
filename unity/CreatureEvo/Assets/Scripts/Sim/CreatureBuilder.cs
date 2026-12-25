@@ -58,6 +58,7 @@ namespace Evo.Sim
             ArticulationBody body = part.AddComponent<ArticulationBody>();
             body.mass = gene.SizeX * gene.SizeY * gene.SizeZ * QuadrupedTemplate.Density;
             body.excludeLayers = 1 << CreatureLayer;
+            // Precaution: a sleeping body may miss a new drive target, although no test has shown it.
             body.sleepThreshold = 0f;
             return body;
         }

@@ -223,3 +223,13 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Bedeli:** Unity çalışırken sahne açmaya yalnızca play modunda ve build'de izin veriyor. Tasarım belgesindeki `-executeMethod` yolu edit modunda değerlendirici kuramaz; Faz 6a'da çözülecek.
 - **Alternatifler:** Şeritleri varsayılan sahnede benzetmek (edit modunda da çalışır, ama iki ayrı yol gerekir ve ayrı sahneler yine play modu ister). Her grup için sahneleri kapatıp yeniden açmak.
 - **Açık:** Hangi yerleşimin kullanılacağını D2 ve D3 belirleyecek (K-03).
+- **Güncelleme (2026-12-25):** Yerleşim K-33 ile seçildi.
+
+## K-33: Evrimde bütün yaratıklar aynı noktadan başlar (2026-12-25)
+
+- **Karar:** Evrim deneylerinde tek sahne ve şerit aralığı 0 kullanılır (`placement: lanes`, `lane_spacing: 0`). 20 m aralıklı şeritler iki iş için kalır: D3'te konumun puanı değiştirdiğini göstermek ve D5'in en iyi yaratığını 100 şeritte koşarak yürüyüşünün ne kadar dayanıklı olduğunu ölçmek. K-03'teki yerleşim seçiminin yerini alır.
+- **Neden:** Şeritte puan genomun düştüğü şeride bağlı: 100 rastgele genomun 97'si ayrı sahnedekinden farklı sonuç aldı, fitness farkı en çok 6,5. Aralık 0'da aynı genom hep aynı puanı alıyor. Sonuç ayrı sahnelerle bit düzeyinde aynı, süre yaklaşık üçte biri (100 birey 3,1 s; ayrı sahneler 10,3–10,8 s, şerit 1,8 s). Yaratıklar birbiriyle çarpışmadığı için iç içe durabilirler (K-27).
+- **Bedeli:** Küçük farklara karşı hassasiyet yok olmuyor, yalnızca görünmüyor: evrim kırılgan bir yürüyüş seçebilir. 100 şeritlik dayanıklılık testi bunu ölçmek için var.
+- **Alternatifler:** Şerit (puan şansa bağlı). Ayrı sahneler (aynı sonuç, daha yavaş). Her genomu herkese aynı olan birkaç farklı koşulda (eğim, sürtünme, küçük engel) deneyip puanların ortalamasını almak: dayanıklı yürüyüş için doğru yol, ama süreyi koşul sayısıyla çarpar; bahar dönemine öneri.
+- **Yeniden bakılacak durum:** Sayılar ön ölçümden. D2 ve D3 üç yerleşimi de ölçer; beklenmedik bir sonuç çıkarsa karar yeniden ele alınır.
+- **SRS/SDD'ye etkisi:** SDD TK-05 ve 7. bölüm, SRS NFR-01: "aynı genom konumdan bağımsız aynı puanı alır" varsayımı şerit yerleşiminde ön ölçüme göre tutmuyor. D3'ten sonra `revizyon-onerileri.md`'ye yazılır.

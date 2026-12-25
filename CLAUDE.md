@@ -27,6 +27,8 @@ Builds/CreatureEvo.exe -batchmode -nographics -logFile TestResults/player.log -c
 Experiments run only in the player (K-35); rebuild after every code change. Exit code 0 = the experiment finished, 1 = error (see the log). A long run's progress is the tail of its `generations.csv`.
 
 ```bash
+python tools/deney.py d1                              # rebuild the player, then run a whole set (D1, D2 or D3)
+python tools/deney.py d2 --solver-iterations N        # d3 likewise
 python tools/harita.py           # regenerate the map and its HTML page
 python tools/harita.py --check   # exit 1 if the generated section is behind the code
 ```

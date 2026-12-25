@@ -42,6 +42,8 @@ python tools/harita.py --check   # exit 1 if the generated section is behind the
 - Work from the current phase file only; do not read other phase files unless needed.
 - Once the user starts a phase, run it to the end without waiting for approval, its plan file included: plan, steps, audit, audit fixes, teaching files, then the `devir` skill and one report to the user.
 - One phase per session: do not start the next phase in the same session. The report ends with the prompt that starts it in a new one. Commit the tracked docs that `devir` changes (this repo's commit rule overrides the skill's read-only git step).
+- Split a big phase while writing its plan, before any code, into sub-phases (6a, 6b), each with its own phase file, audit and `devir`: when it needs more than 5 steps, or when it has both new code and long experiments (experiments run on audited code). Tell the user in one line, update the phase table and continue; a split that changes the content is a scope decision, so ask.
+- If the conversation is auto-compacted in the middle of a phase, finish and commit the current step, run `devir`, and let the phase continue in a new session.
 - One step = one focused change (about 150 lines or less) + its test run + commit.
 - These always stop the work, also in the middle of a phase: a new package or dependency, a decision that affects scope or the SRS/SDD, or a test still failing after two attempts. Ask, wait for the user's answer, and do not pick a default and continue. Ask for nothing else.
 - Roles (K-19):

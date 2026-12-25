@@ -192,3 +192,19 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** Her adım yeni bir `coder` ajanıyla başlar; o adımın düzeltmeleri aynı ajana geri gönderilir. Denetim düzeltmelerinin tümünü tek bir yeni `coder` yazar; adımlara bölünürlerse her adım yine yeni ajanla başlar.
 - **Neden:** Adımın tasarımı faz dosyasındadır. Yeni ajan plandaki eksiği görünür kılar, önceki adımların çıktısını ve varsayımlarını taşımaz. Düzeltmede ise kodu yazan ajan bağlamı zaten bilir.
 - **Alternatifler:** Faz boyunca tek `coder` (bağlam uzar, eksik plan fark edilmez). Her düzeltmede yeni ajan (aynı dosyalar baştan okunur).
+
+## K-30: Büyük faz, koddan önce alt fazlara bölünür (2026-12-25)
+
+- **Karar:** Mimar, faz planını yazarken plan 5 adımı geçiyorsa ya da fazda hem yeni kod hem uzun deney varsa fazı alt fazlara (6a, 6b) böler. Her alt fazın kendi plan dosyası, denetimi ve devri olur. Bölme kullanıcıya tek satırla bildirilir, onay beklenmez; içerik değişirse sorulur. Faz ortasında konuşma otomatik özetlenirse o adım bitirilir, `devir` yapılır ve faz yeni oturumda sürer.
+- **Ön tahmin** (kesin karar plan yazılırken verilir):
+
+  | Faz | Bölme |
+  |---|---|
+  | 5 | Tek oturum |
+  | 6 | 6a: yürütücü ve headless build. 6b: D1–D3 koşuları ve bulgular |
+  | 7 | Tek oturum; D4 yapılırsa 7b |
+  | 8 | 8a: D5 sinüs. 8b: zaman kalırsa sinir ağı |
+  | 10 | Tek oturum |
+
+- **Neden:** Dört adımlık Faz 3 oturumunun bağlamı en çok 264 bin token'a çıktı; otomatik özetleme sınırı 400 bin. Deneyler denetimden geçmiş kodla koşmalıdır, yoksa bulunan bir hata sonuçları geçersiz kılar.
+- **Alternatifler:** Tek fazı birden çok oturuma yaymak (yarım faz devredilir, denetim en sona kalır). Özetleme sınırını 1 milyona çıkarmak (her çağrı daha uzun bağlamı yeniden okur).

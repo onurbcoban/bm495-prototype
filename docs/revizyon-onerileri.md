@@ -25,3 +25,7 @@ Belgelerin (Literatür Taraması ve Proje Planı, SRS 1.0, SDD 1.0) 6 Aralık 20
 - **Şekil 1.2 ve 4.2 (aktivite diyagramı):** En iyi genom yalnızca döngü bittikten sonra kaydediliyor; FR-DY-03 her neslin en iyi genomunun kaydedilmesini istiyor. Nesil başına ara kayıt adımı da eksik.
 - **Şekil 4.3 (sıralama diyagramı):** Fizik adımlarını hangi modülün ilerlettiği gösterilmemiş. K-02'ye göre bu döngüyü MOD-DY sürmeli.
 - **Şekil 4.1 ve Çizelge 4.1 (SDD):** MOD-FT şekilde «Unity» diye etiketlenmiş, çizelgede "kısmen" yazıyor. Metinde açıklanmış; küçük bir tutarsızlık.
+
+## Tasarım sırasında bulunanlar
+
+1. **Erken durdurma, ilerlemeyi cezalandırıyor (2026-12-25).** SDD 5.4'e göre 5. saniyede durdurulan bireyin puanı o ana kadarki ölçümlerle hesaplanıyor. w₁ = 0,5 iken 2. saniyede devrilip hiç ilerlemeyen birey −1,5, devrilip 0,2 m ilerleyen ve bu yüzden durdurulmayan birey −6,3 alıyor. Öneri: durdurulan birey kalan süreyi son hâliyle geçirmiş sayılsın (bkz. K-23). İlgili yerler: SRS FR-FT-05, SDD 5.4.

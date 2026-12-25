@@ -51,7 +51,7 @@ python tools/harita.py --check   # exit 1 if the generated section is behind the
 - Use other subagents where they clearly help (independent research, broad search). Only one Unity batch run at a time: agents that run Unity work in sequence.
 - Claude may run `git add` and `git commit` in this repo without asking (overrides the global no-commit rule). Commit after a step passes its check; stage only that step's files.
 - Commit messages are a header only: Conventional Commits, `type(scope): summary`, imperative, under 72 chars. No body, no footer, no Co-Authored-By or other attribution line.
-- Every commit gets a teaching file in Turkish (`sessions/teaching/YYYY-MM-DD-<slug>.md`, format in `.claude/agents/teacher.md`). They are written together at the end of the phase, not after each commit. Tick an item only after the user has answered it correctly.
+- Teaching files (Turkish, format in `.claude/agents/teacher.md`) live in `sessions/teaching/faz-NN/`: `00-genel.md` tells the whole phase and links to one numbered file per commit (`01-<slug>.md` ...). They are written together at the end of the phase. Tick an item only after the user has answered it correctly.
 - Teaching files are local (gitignored): never commit them. The main session runs the quiz, and only when the user asks (`/teach <file>`).
 - Other commands that change the repository (push, pull, merge, rebase, reset, amend, branch, stash ...) stay with the user: suggest them, do not run them.
 - Before using a Unity API, verify it for Unity 6000.6 (docs or existing code); do not guess signatures or units.

@@ -143,3 +143,16 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Neden:** Üç işlem durum tutmayan birer kısa fonksiyon; ayrı sınıflar gerekmiyor. Kontrolcü matematiği Core'da olunca fizik çalıştırmadan EditMode'da sınanıyor (K-01). Faz 2 denetimi, farkın yazılı olmadığını buldu.
 - **Alternatifler:** SDD adlarını kullanmak (her işlem için bir sınıf).
 - **SDD'ye etkisi:** Prototip temel alınırsa sınıf listesi güncellenmeli.
+
+## K-23: Erken durdurulan birey kalan süreyi son hâliyle geçirmiş sayılır (2026-12-25)
+
+- **Karar:** Birey 5. saniyede durdurulursa, o anda devrikse kalan 10 saniye `t_devrik`'e, havadaysa `t_havada`'ya eklenir. İlerleme (Δx) durdurulduğu andaki değerdir. Benzetim yine 5. saniyede biter.
+- **Neden:** SDD puanı "o ana kadarki ölçümlerle" hesaplıyor; ceza 5. saniyede kesildiği için devrilip kıpırdamayan birey (−1,5), devrilip 0,2 m ilerleyenden (−6,3) iyi puan alıyordu. Yeni kuralla ilki −6,5 alır.
+- **Alternatifler:** SDD'deki kural (ilerlemeyi cezalandırır). Erken durdurmayı kapatmak (sıralama doğru olur, ama hesaplama süresi artar).
+- **SRS/SDD'ye etkisi:** FR-FT-05 ve SDD 5.4 revize edilmeli (`revizyon-onerileri.md`).
+
+## K-24: Öğretme dosyaları faz klasörlerinde durur (2026-12-25)
+
+- **Karar:** `sessions/teaching/faz-NN/` altında fazı baştan sona anlatan bir `00-genel.md` ve ondan bağlantı verilen, okuma sırasıyla numaralı commit dosyaları (`01-<konu>.md` ...) bulunur. İkisini de faz sonunda `teacher` yazar (K-21).
+- **Neden:** Kullanıcının tercihi. Tek klasörde büyük resim görünmüyordu ve okuma sırası belli değildi.
+- **Alternatifler:** Tarihe göre adlandırılmış tek klasör (önceki düzen).

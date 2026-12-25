@@ -18,9 +18,11 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
     | 60 | %94,7 | 0,655–0,691 | %78–84 | 0,866 | 3,9 s |
     | 255 | %94,9 | — | — | 0,863 | 9,4 s |
 
-  - Koşudan önce konan eşik (ρ en az 0,90 ya da şerit tabanının en çok 0,02 altı) hiçbir N'de sağlanmadı. 60'ın en iyi yaratığı 255'te kötü olabiliyor: 3. tohumda +2,51'den −4,45'e.
+  - Koşudan önce konan eşik (ρ en az 0,90 ya da şerit tabanının en çok 0,02 altı) hiçbir N'de sağlanmadı.
+  - **ρ'yu düşüren etkenlerden biri yatan yaratıklar:** 255'te genomların yaklaşık yarısı devrilip yerinde kalıyor (fitness −6,5 ± 0,05) ve aralarındaki sıra çok küçük farklara bağlı. Bunlar çıkarılınca ρ(60, 255), nasıl ayıklandıklarına göre 0,73–0,88'e, şerit tabanı da 0,92–0,94'e çıkıyor. 60 eşiği yine geçemiyor, ama fark tablodakinden küçük.
+  - **En iyi yaratık:** 60'ın en iyisi 255'te 1. tohumda 70. (+2,59'dan −1,52'ye), 2. tohumda yine 1. (+2,41'den +1,98'e), 3. tohumda 82. sırada (+2,51'den −4,45'e). 255'in en iyisi ise 60'ta 2., 1. ve 2. sırada.
   - Referansın 100 şeritte devrilen kopya sayısı: N = 6'da 48, 12'de 96, 30 ve üstünde 100. 6'da ayakta kalması büyük olasılıkla çözücünün eksik yakınsamasından; ayrıca sınanmadı.
-  - **Denenen çareler işe yaramadı** (tohum 1, geçici betik, depoda yok; ρ aynı ayarın 255'ine karşı): TGS çözücü ρ(60) = 0,314 ve 255'te 1000 genomun 60'ı kararsız; 0,01 s adım ρ(60) = 0,726, süre iki kat; yumuşak sürücü (sertlik 300, sönüm 30) ρ(60) = 0,726. 255 yinelemede 0,02 s ile 0,01 s adım arasında da ρ = 0,591.
+  - **Denenen çareler işe yaramadı** (tohum 1, geçici betik, depoda yok; çözücü türü koşunun `config.json`'unda görünmüyor; ρ aynı ayarın 255'ine karşı): TGS çözücü ρ(60) = 0,314 ve 255'te 1000 genomun 60'ı kararsız; 0,01 s adım ρ(60) = 0,726, süre iki kat; yumuşak sürücü (sertlik 300, sönüm 30) ρ(60) = 0,726. 255 yinelemede 0,02 s ile 0,01 s adım arasında da ρ = 0,591.
   - **Seçim:** N = 255 (K-36). Çözücünün yakınsadığı kanıtlanmadı; bulunan bir yürüyüş bu ayar için geçerlidir. D5'in en iyi yaratığı N = 60'ta da denenecek.
 - **Belgeye etkisi:** TK-01'in kararlılık varsayımı doğrulandı. SDD fizik adımının yanında çözücü türünü ve yineleme sayısını da sabitlemeli; H4 ve H5'in sonuçları bu ayarla birlikte verilmeli (`revizyon-onerileri.md`).
 - **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** Ryzen 5 5600, Unity editörü, PlayMode testi, Ek A'nın sürücü değerleri.
@@ -38,7 +40,7 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 ## D2: Değerlendirme hızı
 
 - **Varsayım:** 100 bireylik bir nesil, 15 saniyelik benzetimle 1 dakikadan kısa sürede değerlendirilir (SRS NFR-08, SDD TK-05).
-- **Yöntem (Faz 6b, 2026-12-25):** Build, Ryzen 5 5600, N = 255 (K-36), 15 s benzetim, erken durdurma kapalı (en uzun durum). 100 rastgele sinüs genomu; grup büyüklüğü K = 1, 10, 25, 50, 100; üç yerleşim; tohum 1–3. Her koşu ayrı süreçte tek nesil. Süre yaratıkların kurulmasını kapsar, GA'yı ve dosya yazmayı kapsamaz. Komutlar: `tools/deney.py d2 --solver-iterations 255`, `tools/ozet.py d2`.
+- **Yöntem (Faz 6b, 2026-12-25):** Build, Ryzen 5 5600, N = 255 (K-36), 15 s benzetim, erken durdurma kapalı (herkes 750 adımın hepsini koşar). 100 rastgele sinüs genomu; grup büyüklüğü K = 1, 10, 25, 50, 100; üç yerleşim; tohum 1–3. Her koşu ayrı süreçte tek nesil. Süre yaratıkların kurulmasını kapsar, GA'yı ve dosya yazmayı kapsamaz. Komutlar: `tools/deney.py d2 --solver-iterations 255`, `tools/ozet.py d2`.
 - **Sonuç: varsayım tuttu.** En yavaş koşu 34,4 s. Saniye olarak üç tohumun ortancası (en az–en çok):
 
   | K | Şerit, 20 m | Aralık 0 | Ayrı sahneler |
@@ -51,8 +53,9 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 
   - Evrimde kullanılan ayar (aralık 0, K = 100) 10,3 s; ayrı sahnelerden 3,3 kat hızlı, sonucu aynı (D3).
   - Tek sahnede grup büyüdükçe süre kısalıyor; ayrı sahnelerde K süreyi değiştirmiyor.
-  - Erken durdurma açıkken evrimin nesilleri 4,7–8,0 s sürdü (D3'ün 60 nesli).
-- **Belgeye etkisi:** NFR-08 karşılanıyor. Grup büyüklüğü [K] = 100. [X]'in SRS'teki tanımına bakılmadı.
+  - Süre yaratıkların hareketine de bağlı: aynı ayarda referansın 100 kopyası 11,5 s sürdü (D3), K = 100'de aralık 0'ın en yavaş nesli bu.
+  - Evrim sırasında bir nesil, erken durdurma açıkken 4,7–8,0 s (D3'ün 60 nesli), kapalıyken 9,2–10,6 s sürdü (ek koşu, üç tohum × 10 nesil, depoda yok). Daha uzun evrim ve sinir ağı kontrolcüsü ölçülmedi.
+- **Belgeye etkisi:** NFR-08 sinüs kontrolcüsü için karşılanıyor. Grup büyüklüğü [K] = 100. [X]'in SRS'teki tanımına bakılmadı.
 - **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** 100 yaratık, tek sahne, 750 adım yaklaşık 1,7–1,9 s (Ryzen 5 5600, editör; kurulum ve fitness hesabı hariç).
 - **Ön ölçüm (Faz 5, 2026-12-25; asıl deney Faz 6'da):** Gerçek `Evaluator` ile, kurulum dahil, 100 rastgele sinüs genomu (tohum 1), Ryzen 5 5600, editör, üçer koşu. Hepsi 1 dakikanın çok altında.
 

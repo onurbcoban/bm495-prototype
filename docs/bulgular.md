@@ -11,7 +11,7 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 - **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** Ryzen 5 5600, Unity editörü, PlayMode testi, Ek A'nın sürücü değerleri.
   - Referans yaratık 750 adım kararlı; en büyük eğim 5,7°, ısınmadan sonra hiç havada kalmadı.
   - 100 rastgele sinüs genomunun (tohum 1) hiçbiri kararsız olmadı. Sınır 50 m/s; 3 m/s olsaydı 46'sı kararsız sayılırdı.
-  - Referans yaratık ileri gitmiyor: 15 s sonunda x = −0,66 m. Ek A'daki faz değerleri onu hafifçe geri yürütüyor.
+  - Referans yaratık ileri gitmiyor: 15 s sonunda x = −0,66 m. Yani geri gidiyor; nedeni incelenmedi.
   - Çarpışma dışlanmasaydı iç içe başlayan bacaklar 12 rad'ı aşan açılara savruluyordu (K-27).
 
 ## D2: Değerlendirme hızı

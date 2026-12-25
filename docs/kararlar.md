@@ -20,6 +20,7 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** Aynı nesildeki yaratıklar tek bir sahnede, 20 m arayla ayrı şeritlerde benzetilir; çarpışmaları önlemek için fizik katmanları kullanılmaz. Her yaratığın kendi `PhysicsScene`'inde benzetildiği alternatif, D2 deneyinde bununla karşılaştırılacak.
 - **Neden:** 15 saniyede 20 m'ye ulaşılamaz, bu yüzden katmana gerek kalmaz ve Unity'nin 32 katman sınırı sorun olmaz.
 - **Alternatifler:** Fizik katmanlarıyla ayırmak (SDD TK-05); grup büyüklüğü 32 katman sınırına takılır. Ayrı fizik sahneleri; konumdan bağımsız sonuç verir ama daha yavaş olabilir (D2 ve D3 karar verecek).
+- **Güncelleme (2026-12-25):** Katman kullanılmaması kararı K-27 ile değişti: bütün yaratıklar tek ortak katmanda ve birbirleriyle çarpışmıyor. Şerit yerleşimi geçerli.
 
 ## K-04: Sabit gövde şablonu (2026-12-06)
 

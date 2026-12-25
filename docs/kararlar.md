@@ -233,3 +233,18 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Alternatifler:** Şerit (puan şansa bağlı). Ayrı sahneler (aynı sonuç, daha yavaş). Her genomu herkese aynı olan birkaç farklı koşulda (eğim, sürtünme, küçük engel) deneyip puanların ortalamasını almak: dayanıklı yürüyüş için doğru yol, ama süreyi koşul sayısıyla çarpar; bahar dönemine öneri.
 - **Yeniden bakılacak durum:** Sayılar ön ölçümden. D2 ve D3 üç yerleşimi de ölçer; beklenmedik bir sonuç çıkarsa karar yeniden ele alınır.
 - **SRS/SDD'ye etkisi:** SDD TK-05 ve 7. bölüm, SRS NFR-01: "aynı genom konumdan bağımsız aynı puanı alır" varsayımı şerit yerleşiminde ön ölçüme göre tutmuyor. D3'ten sonra `revizyon-onerileri.md`'ye yazılır.
+
+
+## K-34: D1–D3 ayrı mod değil, birer deney dosyasıdır (2026-12-25)
+
+- **Karar:** Yürütücünün tek işi vardır: bir yapılandırmayı nesil nesil koşmak. Tasarım belgesindeki `stability`, `timing` ve `repro` modları yazılmaz; D1, D2 ve D3 tek nesillik deneyler olarak aynı yoldan koşar. Bunun için yapılandırmaya iki alan eklenir: `sim.solver_iterations` (K-31'deki tarama) ve `start_from_reference` (0. nesil referans yaratığın kopyaları). Koşuların listesi `tools/deney.py`'dedir.
+- **Neden:** Üç modun istediği her sayı zaten `individuals.csv` ve `generations.csv`'de var. Ölçülen kod, D5'te evrimi koşan kodun aynısı olur; ayrı bir ölçüm yolu ayrıca sınanmak zorunda kalırdı. Her koşunun ayarı kendi klasöründeki `config.json`'da durur.
+- **Bedeli:** D2'nin 45 koşusu 45 ayrı süreçtir; her biri birkaç saniyelik açılış süresi ekler (ölçülen süreye girmez).
+- **Alternatifler:** Tasarım belgesindeki üç mod (daha çok kod ve kendi çıktı biçimleri).
+
+## K-35: Ekransız çalıştırma build ile yapılır (2026-12-25)
+
+- **Karar:** Deneyler `CreatureEvo.exe -batchmode -nographics -config <dosya> -out <klasör>` ile koşar. Build, Unity'nin `-buildWindows64Player` seçeneğiyle alınır. Tasarım belgesindeki `-executeMethod Runner.Cli.Run` yolu ve "Run experiment" editör menüsü yazılmaz.
+- **Neden:** Değerlendirici edit modunda çalışamıyor (K-32); `-executeMethod` tam orada çalışır. Build'in ön denemede verdiği sonuç editörle bit düzeyinde aynı ve biraz daha hızlı (100 birey 2,5 s; editör 2,9 s). Koşu sürerken editör açık kalabilir.
+- **Bedeli:** Kod değişince build yenilenmelidir; `tools/deney.py` bunu her çalıştırmada kendisi yapar.
+- **Alternatifler:** `-executeMethod` ile play moduna geçip koşmak (geçişte kod yeniden yüklenir, durumu dosyada taşımak gerekir).

@@ -37,6 +37,13 @@ namespace Evo.Sim.Tests
         }
 
         [Test]
+        public void No_part_may_fall_asleep()
+        {
+            foreach (ArticulationBody part in Build(GenomeFactory.Reference()).Parts)
+                Assert.AreEqual(0f, part.sleepThreshold, part.name);
+        }
+
+        [Test]
         public void Reference_stands_above_the_ground_with_hips_under_the_torso()
         {
             Creature creature = Build(GenomeFactory.Reference());

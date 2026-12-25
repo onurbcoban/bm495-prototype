@@ -56,6 +56,10 @@ namespace Evo.Sim
             }
 
             root.SetActive(true);
+            // Only now: Unity silently drops these when the body is inactive.
+            // Precaution: a sleeping body may miss a new drive target, although no test has shown it.
+            foreach (ArticulationBody part in parts)
+                part.sleepThreshold = 0f;
             return new Creature(genome, parts, settings);
         }
 
@@ -76,8 +80,6 @@ namespace Evo.Sim
             ArticulationBody body = part.AddComponent<ArticulationBody>();
             body.mass = gene.SizeX * gene.SizeY * gene.SizeZ * QuadrupedTemplate.Density;
             body.excludeLayers = 1 << CreatureLayer;
-            // Precaution: a sleeping body may miss a new drive target, although no test has shown it.
-            body.sleepThreshold = 0f;
             return body;
         }
 

@@ -28,9 +28,9 @@ PLACEMENTS = {"lanes20": {"placement": "lanes", "lane_spacing": 20},
 
 
 def experiment(name, placement, iterations, seed=1, group_size=100, population_size=100,
-               generations=1, early_stop=False, **fields):
+               generations=1, early_stop=False, start_from_reference=False, **fields):
     return {"id": name, "seed": seed, "generations": generations, "population_size": population_size,
-            "early_stop": {"enabled": early_stop},
+            "start_from_reference": start_from_reference, "early_stop": {"enabled": early_stop},
             "sim": {**PLACEMENTS[placement], "group_size": group_size, "solver_iterations": iterations},
             **fields}
 

@@ -215,3 +215,11 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Neden:** Kullandığımız 6, Unity'nin varsayılanıdır; bilerek seçilmedi. Ön denemede referans yaratık 6'da ayakta kaldı, 12, 30 ve 60'ta devrildi (tek yaratık, birer koşu; `bulgular.md` D1). Fizik yeterince doğru çözülmüyorsa evrim gerçek bir yürüyüş yerine çözücü hatasından yararlanan bir hareket bulabilir. Sayı sonradan değişirse D2'nin süreleri ve D5'in sonuçları geçersiz kalabilir.
 - **Referans neden değişmiyor:** Görevi D1–D3'te sabit bir ölçü olmak. Yürüyüşü ön-arka simetrik olduğu için bir ileri yönü yok, ama bu deneyler için yürümesi gerekmiyor.
 - **Alternatifler:** 6'da kalmak (sonuçların ayara bağlı olduğu bilinerek). Taramasız yüksek bir sayı seçmek (hesap süresi boşa artabilir). Referansa diz sapması verip yürütmek (sunum için sonra yapılabilir; −0,2 ile 1,52 m gitti).
+
+## K-32: Değerlendirici kendi yerel fizik sahnelerini kullanır (2026-12-25)
+
+- **Karar:** `Evaluator` iki yerleşimde de yaratıkları kendi açtığı yerel fizik sahnelerinde benzetir: şeritte bir sahne, ayrı sahnelerde yaratık başına bir sahne. Sahneler bir kez açılır ve her grupta yeniden kullanılır. Zeminin merkezi her zaman z = 0'dadır. Ölçümü biten yaratık hemen yok edilir.
+- **Neden:** Aynı kod iki yerleşimi de sürer ve açık sahnedeki nesneler benzetime karışmaz. Sahne kapatma kare sonunda tamamlandığı için grup başına yeni sahne açmak onları biriktirirdi. Zemin grubun ortasına göre kurulunca aynı şeridin sonucu grup büyüklüğüyle değişti; sabit merkezde değişmedi. Biteni yok etmek kalanların sonucunu değiştirmedi (ön ölçüm).
+- **Bedeli:** Unity çalışırken sahne açmaya yalnızca play modunda ve build'de izin veriyor. Tasarım belgesindeki `-executeMethod` yolu edit modunda değerlendirici kuramaz; Faz 6a'da çözülecek.
+- **Alternatifler:** Şeritleri varsayılan sahnede benzetmek (edit modunda da çalışır, ama iki ayrı yol gerekir ve ayrı sahneler yine play modu ister). Her grup için sahneleri kapatıp yeniden açmak.
+- **Açık:** Hangi yerleşimin kullanılacağını D2 ve D3 belirleyecek (K-03).

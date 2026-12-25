@@ -8,6 +8,11 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 - **Yöntem:** —
 - **Sonuç:** —
 - **Belgeye etkisi:** —
+- **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** Ryzen 5 5600, Unity editörü, PlayMode testi, Ek A'nın sürücü değerleri.
+  - Referans yaratık 750 adım kararlı; en büyük eğim 5,7°, ısınmadan sonra hiç havada kalmadı.
+  - 100 rastgele sinüs genomunun (tohum 1) hiçbiri kararsız olmadı. Sınır 50 m/s; 3 m/s olsaydı 46'sı kararsız sayılırdı.
+  - Referans yaratık ileri gitmiyor: 15 s sonunda x = −0,66 m. Ek A'daki faz değerleri onu hafifçe geri yürütüyor.
+  - Çarpışma dışlanmasaydı iç içe başlayan bacaklar 12 rad'ı aşan açılara savruluyordu (K-27).
 
 ## D2: Değerlendirme hızı
 
@@ -15,6 +20,7 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 - **Yöntem:** —
 - **Sonuç:** —
 - **Belgeye etkisi:** —
+- **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** 100 yaratık, tek sahne, 750 adım yaklaşık 1,7–1,9 s (Ryzen 5 5600, editör; kurulum ve fitness hesabı hariç).
 
 ## D3: Tekrarlanabilirlik
 
@@ -22,6 +28,7 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
 - **Yöntem:** —
 - **Sonuç:** —
 - **Belgeye etkisi:** —
+- **Ön ölçüm (Faz 4, 2026-12-25; asıl deney Faz 6'da):** Referans yaratık aynı süreçte iki kez çalıştırıldığında 750 adımın hepsinde konum bit düzeyinde aynı. Ayrı iki Unity sürecinde de son konum yazdırılan bütün basamaklarda aynı. Farklı konum ve grup büyüklüğü denenmedi.
 
 ## D4: Ayakta durma (H4)
 

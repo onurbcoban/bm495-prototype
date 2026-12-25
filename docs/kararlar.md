@@ -202,8 +202,8 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
   |---|---|
   | 5 | Tek oturum |
   | 6 | 6a: yürütücü ve headless build. 6b: D1–D3 koşuları ve bulgular |
-  | 7 | Tek oturum; D4 yapılırsa 7b |
-  | 8 | 8a: D5 sinüs. 8b: zaman kalırsa sinir ağı |
+  | 7 | Tek oturum |
+  | 8 | 8a: D5 sinüs. Zaman kalırsa 8b: D4, sonra 8c: D5 sinir ağı |
   | 10 | Tek oturum |
 
 - **Neden:** Dört adımlık Faz 3 oturumunun bağlamı en çok 264 bin token'a çıktı; otomatik özetleme sınırı 400 bin. Deneyler denetimden geçmiş kodla koşmalıdır, yoksa bulunan bir hata sonuçları geçersiz kılar.

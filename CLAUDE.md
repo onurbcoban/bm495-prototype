@@ -43,7 +43,7 @@ python tools/harita.py --check   # exit 1 if the generated section is behind the
 - Once the user starts a phase, run it to the end without waiting for approval, its plan file included: plan, steps, audit, audit fixes, teaching files, then the `devir` skill and one report to the user.
 - One phase per session: do not start the next phase in the same session. The report ends with the prompt that starts it in a new one. Commit the tracked docs that `devir` changes (this repo's commit rule overrides the skill's read-only git step).
 - One step = one focused change (about 150 lines or less) + its test run + commit.
-- Stop and ask only for: a new package or dependency, a decision that affects scope or the SRS/SDD, or a test still failing after two attempts.
+- These always stop the work, also in the middle of a phase: a new package or dependency, a decision that affects scope or the SRS/SDD, or a test still failing after two attempts. Ask, wait for the user's answer, and do not pick a default and continue. Ask for nothing else.
 - Roles (K-19):
   - The main session (Opus 5.6) is the architect: it writes interface, behaviour, edge cases and test list into the phase file before any code.
   - The `coder` agent (Sonnet 5.6) implements the step, tests first. The main session writes code itself only for fixes of a few lines.

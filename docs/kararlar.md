@@ -257,3 +257,17 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Alternatifler:** N = 60 (hızlı, çözücü hatasından yararlanan yürüyüş riski daha yüksek). N = 6 (en hızlı, uyum 0,30–0,32). TGS çözücü (yineleme arttıkça kararsızlaşıyor: 255'te 60 / 1000). 0,01 s adım (süre iki kat, belgelerdeki 0,02 s değişir, daha doğru olduğunu gösteren ölçüm yok).
 - **Testlere etkisi:** Faz 5 denetiminin senaryoları 6 yinelemedeki hareketlere göre seçilmişti; ortak ayarları açıkça 6 yazar, beklentileri değişmedi.
 - **SRS/SDD'ye etkisi:** SDD fizik ayarlarına çözücü türü ve yineleme sayısı eklenmeli.
+
+## K-37: Oynatma, değerlendiricinin kendisiyle ve ekransız yapılır (2026-12-25)
+
+- **Karar:** Kaydedilmiş genom `CreatureEvo.exe -batchmode -replay <genom> -config <dosya> -frames <klasör>` ile oynatılır. `Evaluator` her fizik adımından sonra bir geri çağırma yapar, kareler oradan PNG olarak yazılır. Oynatmanın fitness'ı dosyadaki değerle birebir aynı değilse komut hata verir. Canlı bir oynatma penceresi ve tasarım belgesindeki ayrı `Replay/` klasörü yapılmaz; kod `Evo.Runner`'dadır.
+- **Neden:** Ayrı bir oynatma döngüsü, ölçülen hareketten farklı bir hareket gösterebilirdi (zemin, başlangıç noktası, yineleme sayısı, sürüş sırası). Aynı kodla ve fitness denetimiyle videodaki hareketin puanı alan hareket olduğu bilinir. Kareler gerçek zamana bağlı değildir, yani takılma olmaz.
+- **Bedeli:** Yaratığa başka açıdan bakmak için kod değişir ve video yeniden üretilir. Yalnızca 0. sıradaki konum oynatılır; 20 m aralıklı şeritte başka bir şeritte ölçülmüş yaratık denetimden geçmez.
+- **Alternatifler:** Canlı pencere ve ekran kaydı (her video elle çekilir). Unity Recorder paketi (yeni paket, yalnızca editörde çalışır).
+
+## K-38: Grafik için matplotlib, video için OpenCV (2026-12-25)
+
+- **Karar:** `tools/grafik.py` matplotlib 3.10.8, `tools/video.py` opencv-python 4.13.0.92 kullanır; sürümler `tools/requirements.txt`'te. `deney.py`, `ozet.py` ve `harita.py` standart kütüphanede kalır. Kararı kullanıcı verdi.
+- **Neden:** İkisi de makinedeki Python 3.14'te kuruluydu. OpenCV, Windows'un kendi kodlayıcısıyla (Media Foundation) H.264 mp4 yazabiliyor; ffmpeg gerekmiyor.
+- **Bedeli:** Video yazımı Windows'a bağlı. 15 saniyelik video yaklaşık 35 MB (deneme videosundan hesap); `experiments/videos/` git'e girmez.
+- **Alternatifler:** Kütüphanesiz SVG (eksen ve açıklama kodu bize kalır). ffmpeg (dosya küçülür, ayrıca kurulması gerekir).

@@ -49,8 +49,8 @@ flowchart TD
     Genome --> Build["CreatureBuilder,<br/>Creature"]
     Genome --> Ctrl["Sinüs / sinir ağı kontrolcüsü"]
     Ctrl -->|"hedef açılar"| Build
-    Build -.-> Eval["Evaluator: elle fizik adımı<br/>Faz 5"]
-    Eval -.->|"adım adım konum, açı, temas"| Fit["FitnessTracker,<br/>WalkingFitness"]
+    Build --> Eval["Evaluator: grup, sahne, zemin,<br/>elle fizik adımı"]
+    Eval -->|"adım adım konum, açı, temas"| Fit["FitnessTracker,<br/>WalkingFitness"]
     Fit -->|"puan"| GA
     Fit -->|"puan"| Stats["GenerationStats, Diversity"]
     Fit --> Out["ResultWriter: generations.csv,<br/>individuals.csv, best/gen_NNNN.json"]
@@ -104,8 +104,8 @@ Deney sonuçları [bulgular.md](bulgular.md) dosyasına yazılır.
 | Deney | Soru | Belge maddesi | Gereken kod | Koşulduğu faz | Durum |
 |---|---|---|---|---|---|
 | D1 | Eklemli yaratık kararlı mı? | TK-01, FR-YF-06 | `CreatureBuilder`, `Creature.Unstable` | 6 | kod testli; ön ölçümde 100 rastgele yaratığın hepsi kararlı |
-| D2 | 100 birey 1 dakikadan kısa sürüyor mu? | NFR-08, TK-05 | Evaluator (şerit ve ayrı sahne) | 6 | Evaluator yok; ön ölçümde 100 yaratığın fiziği 2 s'den kısa |
-| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, Evaluator | 6 | `Rng`, nesil döngüsü ve CSV yazımı testli; aynı yerde kurulan yaratık aynı yörüngeyi izliyor, farklı konum denenmedi |
+| D2 | 100 birey 1 dakikadan kısa sürüyor mu? | NFR-08, TK-05 | `Evaluator`, `Placement` (şerit ve ayrı sahne) | 6 | kod testli; ön ölçümde 100 birey şeritte 1,8 s, ayrı sahnelerde yaklaşık 10,5 s |
+| D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, `Evaluator` | 6 | kod testli; ön ölçümde ayrı sahnelerde sonuç hep aynı, şeritte genomun düştüğü şeride göre değişiyor |
 | D4 | Ayakta duran yaratık evrimleşiyor mu? | H4 (K-05) | GA, ayakta durma fitness'ı | 7 | zaman kalırsa (K-20); GA testli |
 | D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness'ı, iki kontrolcü | 8 | GA, kontrolcüler ve yürüme fitness'ı testli; sinüs kesin, sinir ağı zaman kalırsa (K-20) |
 | D6 | RL, GA'dan iyi mi? | K-07 | ML-Agents ajanı | 9 | bahara ertelendi (K-20) |
@@ -144,6 +144,9 @@ Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `G
 | Algılayıcı | Kontrolcünün gördüğü 18 sayı: eklem açıları, ayak teması, gövdenin yönü | `Creature.ReadSensors` |
 | Havada | Hiçbir parça zemine değmiyor (K-28) | `Creature.Airborne` |
 | Kararsızlık | Fiziğin bozulması: konum sonlu değil ya da bir parça 50 m/s'den hızlı | `Creature.Unstable`, `SimSettings.MaxSpeed` |
+| Değerlendirici | Genom listesini gruplar hâlinde fizikte çalıştırıp her birine bir ölçüm veren sınıf | `Evaluator` |
+| Yerleşim | Bir gruptaki yaratıkların nereye kurulduğu: aynı sahnede 20 m aralıklı şeritler ya da her birine ayrı sahne (K-03, K-32) | `Placement`, `SimSettings.LaneSpacing` |
+| Yerel fizik sahnesi | Kendi fiziği olan, öbür sahnelerden etkilenmeyen Unity sahnesi; yalnızca elle ilerletilir | `Evaluator` |
 | Değerlendirme | Genomu 15 s benzetip ölçmek | Faz 5 |
 
 Kaynaklar `unity/CreatureEvo/Assets/Scripts/` altındadır. Kararların gerekçesi: [kararlar.md](kararlar.md).
@@ -195,5 +198,5 @@ flowchart LR
 | Test assembly | Test dosyası |
 |---|---|
 | Evo.Core.Tests | 24 |
-| Evo.Sim.Tests | 12 |
+| Evo.Sim.Tests | 17 |
 <!-- auto:end -->

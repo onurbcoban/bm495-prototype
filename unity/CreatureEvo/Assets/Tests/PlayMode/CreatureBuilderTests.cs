@@ -147,6 +147,24 @@ namespace Evo.Sim.Tests
         }
 
         [Test]
+        public void Solver_iterations_reach_the_whole_body_and_leave_the_project_default()
+        {
+            int projectDefault = Physics.defaultSolverIterations;
+            Creature creature = CreatureBuilder.Build(GenomeFactory.Reference(),
+                new SimSettings { SolverIterations = 30 }, Vector3.up);
+            try
+            {
+                Assert.AreEqual(30, creature.Parts[0].solverIterations);
+                Assert.AreEqual(30, creature.Parts[creature.Parts.Count - 1].solverIterations);
+                Assert.AreEqual(projectDefault, Physics.defaultSolverIterations);
+            }
+            finally
+            {
+                creature.Destroy();
+            }
+        }
+
+        [Test]
         public void Given_a_local_scene_the_creature_lives_only_there()
         {
             Scene scene = SceneManager.CreateScene("BuilderTest",

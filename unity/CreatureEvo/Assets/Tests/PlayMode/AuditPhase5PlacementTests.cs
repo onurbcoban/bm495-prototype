@@ -219,7 +219,7 @@ namespace Evo.Sim.Tests
         public void DefaultSettings_EveryLaneOfAFullGroupHasGround()
         {
             // Without ground a creature falls at 9.81 * 0.6 = 5.9 m/s by the end, which this limit turns into Invalid.
-            var results = Audit5.Run(new SimSettings { MaxSpeed = 2 }, Audit5.Fit(0.6, 0.3),
+            var results = Audit5.Run(new SimSettings { MaxSpeed = 2, LaneSpacing = 20 }, Audit5.Fit(0.6, 0.3),
                 Enumerable.Range(0, 100).Select(_ => Audit5.Still()).ToList());
 
             Assert.AreEqual(100, results.Length);

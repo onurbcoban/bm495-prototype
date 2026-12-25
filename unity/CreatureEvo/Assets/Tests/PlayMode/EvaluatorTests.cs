@@ -200,6 +200,16 @@ namespace Evo.Sim.Tests
         }
 
         [Test]
+        public void Solver_iterations_change_the_result()
+        {
+            var genomes = new[] { GenomeFactory.Reference() };
+            using var coarse = new Evaluator(new SimSettings { SolverIterations = 6 }, new FitnessSettings());
+            using var fine = new Evaluator(new SimSettings { SolverIterations = 60 }, new FitnessSettings());
+
+            Assert.AreNotEqual(coarse.Evaluate(genomes)[0].Dx, fine.Evaluate(genomes)[0].Dx);
+        }
+
+        [Test]
         public void Zero_lane_spacing_matches_separate_scenes()
         {
             List<Genome> genomes = RandomGenomes(20);

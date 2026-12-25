@@ -60,6 +60,8 @@ namespace Evo.Sim
             // Precaution: a sleeping body may miss a new drive target, although no test has shown it.
             foreach (ArticulationBody part in parts)
                 part.sleepThreshold = 0f;
+            // Shared by the whole articulation, so the root is enough.
+            parts[0].solverIterations = settings.SolverIterations;
             return new Creature(genome, parts, settings);
         }
 

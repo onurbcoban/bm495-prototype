@@ -38,7 +38,8 @@ namespace Evo.Core.Tests
             Assert.AreEqual(0.1, c.Fitness.EarlyStopDistance);
             Assert.AreEqual(Placement.Lanes, c.Sim.Placement);
             Assert.AreEqual(100, c.Sim.GroupSize);
-            Assert.AreEqual(20, c.Sim.LaneSpacing);
+            Assert.AreEqual(0, c.Sim.LaneSpacing);
+            Assert.AreEqual(6, c.Sim.SolverIterations);
             Assert.AreEqual(1000, c.Sim.Stiffness);
             Assert.AreEqual(100, c.Sim.Damping);
             Assert.AreEqual(200, c.Sim.ForceLimit);
@@ -56,7 +57,7 @@ namespace Evo.Core.Tests
               ""fitness"": { ""type"": ""walking"", ""duration"": 30, ""warmup"": 3, ""w_fallen"": 1.5, ""w_airborne"": 2.5 },
               ""early_stop"": { ""enabled"": false, ""time"": 6, ""min_distance"": 0.8 },
               ""sim"": { ""placement"": ""scenes"", ""group_size"": 11, ""lane_spacing"": 12, ""stiffness"": 13,
-                       ""damping"": 14, ""force_limit"": 15, ""time_step"": 0.01 }
+                       ""damping"": 14, ""force_limit"": 15, ""time_step"": 0.01, ""solver_iterations"": 16 }
             }");
 
             Assert.AreEqual("D5_nn-2", c.Id);
@@ -87,6 +88,7 @@ namespace Evo.Core.Tests
             Assert.AreEqual(14, c.Sim.Damping);
             Assert.AreEqual(15, c.Sim.ForceLimit);
             Assert.AreEqual(0.01, c.Sim.TimeStep);
+            Assert.AreEqual(16, c.Sim.SolverIterations);
         }
 
         [Test]
@@ -139,8 +141,18 @@ namespace Evo.Core.Tests
         [TestCase("\"sim\":{\"time_step\":3}", "sim.time_step: must not exceed fitness.warmup")]
         [TestCase("\"early_stop\":{\"time\":2}", "early_stop.time: must be between")]
         [TestCase("\"early_stop\":{\"time\":15}", "early_stop.time: must be between")]
+        [TestCase("\"sim\":{\"lane_spacing\":-1}", "sim.lane_spacing: must be at least 0")]
+        [TestCase("\"sim\":{\"solver_iterations\":0}", "sim.solver_iterations: must be between 1 and 255")]
+        [TestCase("\"sim\":{\"solver_iterations\":256}", "sim.solver_iterations: must be between 1 and 255")]
+        [TestCase("\"sim\":{\"solver_iterations\":6.0}", "sim.solver_iterations: must be an integer")]
         public void Bad_field_is_rejected(string field, string expected) =>
             StringAssert.Contains(expected, Error("{\"id\":\"a\"," + field + "}"));
+
+        [TestCase(1)]
+        [TestCase(255)]
+        public void Solver_iterations_limits_are_accepted(int count) =>
+            Assert.AreEqual(count, ConfigLoader.Parse(
+                "{\"id\":\"a\",\"sim\":{\"solver_iterations\":" + count + "}}").Sim.SolverIterations);
 
         [TestCase("{")]
         [TestCase("")]

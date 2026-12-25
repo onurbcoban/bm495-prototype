@@ -61,7 +61,7 @@ namespace Evo.Core.Tests
             Assert.That(c.Fitness.InvalidFitness, Is.EqualTo(-1e6f));
             Assert.That(c.Sim.Placement, Is.EqualTo(Placement.Lanes));
             Assert.That(c.Sim.GroupSize, Is.EqualTo(100));
-            Assert.That(c.Sim.LaneSpacing, Is.EqualTo(20));
+            Assert.That(c.Sim.LaneSpacing, Is.EqualTo(0));
             Assert.That(c.Sim.Stiffness, Is.EqualTo(1000));
             Assert.That(c.Sim.Damping, Is.EqualTo(100));
             Assert.That(c.Sim.ForceLimit, Is.EqualTo(200));
@@ -112,6 +112,7 @@ namespace Evo.Core.Tests
         [TestCase("\"early_stop\":{\"enabled\":false,\"time\":1}")]
         [TestCase("\"fitness\":{\"duration\":20}")] // integer in a decimal field
         [TestCase("\"fitness\":{\"duration\":2e1}")]
+        [TestCase("\"sim\":{\"lane_spacing\":0}")]
         public void LimitsThatAreAllowed(string members) => ConfigLoader.Parse(With(members));
 
         [TestCase("\"generations\":0", "generations")]
@@ -164,7 +165,7 @@ namespace Evo.Core.Tests
         [TestCase("\"early_stop\":{\"enabled\":0}", "early_stop.enabled")]
         [TestCase("\"sim\":{\"placement\":\"Lanes\"}", "sim.placement")]
         [TestCase("\"sim\":{\"group_size\":0}", "sim.group_size")]
-        [TestCase("\"sim\":{\"lane_spacing\":0}", "sim.lane_spacing")]
+        [TestCase("\"sim\":{\"lane_spacing\":-1}", "sim.lane_spacing")]
         [TestCase("\"sim\":{\"stiffness\":0}", "sim.stiffness")]
         [TestCase("\"sim\":{\"damping\":-1}", "sim.damping")]
         [TestCase("\"sim\":{\"force_limit\":0}", "sim.force_limit")]

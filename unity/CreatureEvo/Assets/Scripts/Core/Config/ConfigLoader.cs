@@ -95,11 +95,13 @@ namespace Evo.Core.Config
             fields.Read("placement", ref placement, v => v == "lanes" || v == "scenes", "must be \"lanes\" or \"scenes\"");
             settings.Placement = placement == "scenes" ? Placement.Scenes : Placement.Lanes;
             AtLeastOne(fields, "group_size", ref settings.GroupSize);
-            Positive(fields, "lane_spacing", ref settings.LaneSpacing);
+            NonNegative(fields, "lane_spacing", ref settings.LaneSpacing);
             Positive(fields, "stiffness", ref settings.Stiffness);
             NonNegative(fields, "damping", ref settings.Damping);
             Positive(fields, "force_limit", ref settings.ForceLimit);
             Positive(fields, "time_step", ref settings.TimeStep);
+            fields.Read("solver_iterations", ref settings.SolverIterations, v => v >= 1 && v <= 255,
+                "must be between 1 and 255");
         }
 
         private static void CheckTimes(JsonFields root, ExperimentConfig config)

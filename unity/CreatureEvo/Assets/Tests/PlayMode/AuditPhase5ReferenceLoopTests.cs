@@ -16,7 +16,7 @@ namespace Evo.Sim.Tests
         private static int sceneCount;
 
         public static SimSettings Sim(Placement placement, int groupSize) =>
-            new SimSettings { Placement = placement, GroupSize = groupSize };
+            new SimSettings { Placement = placement, GroupSize = groupSize, LaneSpacing = 20 };
 
         public static FitnessSettings Fit(double duration, double warmup) =>
             new FitnessSettings { Duration = duration, Warmup = warmup, EarlyStop = false };

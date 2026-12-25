@@ -1,3 +1,4 @@
+using System;
 using Evo.Core;
 using Evo.Core.Genomes;
 using NUnit.Framework;
@@ -66,6 +67,24 @@ namespace Evo.Sim.Tests
 
             for (int i = 1; i < creature.Parts.Count; i++)
                 Assert.IsTrue(float.IsFinite(creature.Parts[i].xDrive.target), $"part {i}");
+        }
+
+        [Test]
+        public void Drive_feeds_the_sensors_to_the_controller()
+        {
+            // One hidden neuron that reads only the torso's up.y (sensor 13, here 1) and drives only joint 0.
+            Genome genome = GenomeFactory.Random(ControllerKind.NeuralNet, 1, new Rng(1));
+            float[] weights = genome.Controller.Weights;
+            Array.Clear(weights, 0, weights.Length);
+            weights[13] = 3f;
+            weights[QuadrupedTemplate.NetInputCount + 1] = 3f;
+            Creature creature = Hang(genome);
+
+            creature.Drive(0.0);
+
+            double expected = genome.Parts[1].JointLimit * Math.Tanh(3 * Math.Tanh(3)) * Mathf.Rad2Deg;
+            Assert.AreEqual(expected, creature.Parts[1].xDrive.target, 0.01);
+            Assert.AreEqual(0f, creature.Parts[2].xDrive.target, 0.01f);
         }
 
         [Test]

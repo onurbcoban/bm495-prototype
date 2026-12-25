@@ -12,6 +12,8 @@ namespace Evo.Core.Genomes
 
         public const float Density = 1000f;
         public const float SpawnClearance = 0.01f;
+        // A part whose lowest point is below this height touches the ground.
+        public const float ContactHeight = 0.02f;
 
         public static readonly GeneRange TorsoX = new GeneRange(0.2f, 0.6f);
         public static readonly GeneRange TorsoY = new GeneRange(0.1f, 0.3f);

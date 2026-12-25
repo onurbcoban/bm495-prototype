@@ -1,5 +1,4 @@
 using Evo.Core.Config;
-using Evo.Core.Controllers;
 using Evo.Core.Genomes;
 using UnityEngine;
 
@@ -39,7 +38,7 @@ namespace Evo.Sim
             }
 
             root.SetActive(true);
-            return new Creature(parts, ControllerFactory.Create(genome));
+            return new Creature(genome, parts, settings);
         }
 
         private static float LongestLeg(Genome genome)

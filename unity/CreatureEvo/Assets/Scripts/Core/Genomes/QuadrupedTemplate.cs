@@ -20,7 +20,7 @@ namespace Evo.Core.Genomes
 
         public static readonly GeneRange Frequency = new GeneRange(0.3f, 3f);
         public static readonly GeneRange Amplitude = new GeneRange(0f, 1f);
-        public static readonly GeneRange Phase = new GeneRange(0f, (float)(2 * System.Math.PI));
+        public static readonly GeneRange Phase = new GeneRange(0f, (float)(2 * System.Math.PI), wraps: true);
         public static readonly GeneRange Offset = new GeneRange(-1f, 1f);
         public static readonly GeneRange Weight = new GeneRange(-3f, 3f);
 

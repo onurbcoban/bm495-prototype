@@ -103,3 +103,9 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Karar:** Ağın [−1; 1] çıkışı eklemin açı sınırıyla çarpılır (hedef = `limit · çıkış`). Saat girdileri sin/cos(2π·`freq`·t) kontrolcünün içinde üretilir; fizik katmanı yalnızca 18 algılayıcı değeri verir.
 - **Neden:** Belge ölçeklemeyi söylemiyor; bu, sinüs kontrolcüsüyle aynı hedef aralığını verir. `freq` genomda olduğu için saati fizik katmanının bilmesi gerekmez.
 - **Alternatifler:** Çıkışı sabit bir açıyla çarpmak; 20 girdinin tamamını fizik katmanında doldurmak.
+
+## K-17: `phase` geni sarılır, diğerleri kırpılır (2026-12-17)
+
+- **Karar:** Mutasyon `phase` genini sınırın dışına taşırsa değer aralığın öbür ucundan devam eder; diğer genler sınıra kırpılır. `GeneRange.Wraps` bunu işaretler.
+- **Neden:** Faz döngüseldir; kırpma değerleri 0 ve 2π'de yığar.
+- **Alternatifler:** Bütün genleri kırpmak.

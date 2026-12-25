@@ -27,3 +27,5 @@ analysis/.venv/
 rl/.venv/
 rl/results/
 __pycache__/
+
+sessions/teaching

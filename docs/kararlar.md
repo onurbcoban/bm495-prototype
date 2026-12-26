@@ -296,3 +296,11 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Bedeli:** İki ayrı temas eşiği var. Ölçüt iki bacakla yürüyeni de kabul eder; dört ayağın kullanılmasını istemez.
 - **Alternatifler:** 2 cm'de kalmak (yürüyeni kayandan ayırmıyor). Çarpışma kuvvetini fizik motorundan okumak (daha doğru, yerel sahnelerde olay toplama kodu gerekir). Kayma için daha sıkı bir sınır, örneğin 0,3 (denenen 2500 tasarlanmış yürüyüşten hiçbiri geçmiyor).
 - **SRS/SDD'ye etkisi:** H5'in "yürüme" tanımı ve temas eşiği; seçilen puanla birlikte `revizyon-onerileri.md`'ye yazılır.
+
+## K-42: İki cezalı puan 100 nesille yeniden denenir (2026-12-26)
+
+- **Karar:** K-39 denemesinde hiçbir puan geçmediği için `gövde` (`w_torso` 0,5) ve `ikisi` (`w_torso` 0,5, `w_slip` 0,5) puanları 100 nesil × 3 tohumla koşulur. Ölçüt K-41'deki gibi kalır: üç tohumun üçünde de son neslin (99.) en iyisi yürümeli. İkisi de geçerse sade olan (`gövde`) seçilir; geçen puanın koşuları D5'in koşuları olur. Hiçbiri geçmezse yeniden kullanıcıya sorulur. Koşudan önce yazıldı; kararı kullanıcı verdi.
+- **Neden:** 10 nesillik deneme "puan kötü" ile "nesil az"ı ayıramıyor. `ikisi`nde üç yaratık da ayakta ve ilerliyordu ama kayıyordu; `gövde`de bir tohum yürüyordu.
+- **Bedeli:** Yaklaşık 1 saat koşu. Bugünkü puan 100 nesille denenmiyor, yani uzun koşuda onunla karşılaştırma yok. `gövde` ayak kaydırmayı cezalandırmıyor; uzun koşu kaydırmayı yürüyüşe çevirmek yerine geliştirebilir.
+- **Alternatifler:** Yürüyen genomdan başlatmak (D5'in sorusu değişir). Puana adım ödülü eklemek (yeni formül, kod ve denetim; kullanıcı bunu ayrı bir oturumda ve ayrı bir branch'te planlamak istiyor). Bugünkü puanla D5'e geçmek (gövdesini sürükleyen yine kazanabilir).
+- **SRS/SDD'ye etkisi:** Seçilen puanla birlikte `revizyon-onerileri.md` 7'ye yazılır.

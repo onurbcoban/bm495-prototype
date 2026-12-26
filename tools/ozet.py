@@ -200,6 +200,7 @@ def stage(row):
 def k39(out):
     stages = ("devrik", "duran", "kayan", "yürüyen")
     best, counts, passing = [], [], []
+    shape = None
     for id in K39_WEIGHTS:
         label = K39_LABELS[id]
         walking = 0
@@ -207,6 +208,11 @@ def k39(out):
             genomes = read(out, id, seed)
             last = max(g["generation"] for g in genomes)
             genomes = [g for g in genomes if g["generation"] == last]
+            # An interrupted run would otherwise take part in the choice with an earlier generation.
+            shape = shape or (last, len(genomes))
+            if (last, len(genomes)) != shape:
+                raise ValueError(f"{id} seed {seed} ends at generation {last} with {len(genomes)} individuals, "
+                                 f"the first run at generation {shape[0]} with {shape[1]}")
             first = min(genomes, key=lambda g: (-g["fitness"], g["index"]))
             walking += walks(first)
             best.append([label, seed, num(first["dx"]), num(first["t_fallen"], 2), num(first["t_torso"], 2),

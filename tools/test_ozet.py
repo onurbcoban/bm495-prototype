@@ -212,6 +212,12 @@ class K39Test(unittest.TestCase):
         self.assertIn("| gövde | 1 | 0 | 1 | 0 | 1 |", text)
         self.assertIn("| bugünkü | 1 | 0 | 1 | 1 | 0 |", text)
 
+    def test_an_interrupted_run_is_rejected(self):
+        for cut in (lambda rows: rows[:1], lambda rows: rows[:2]):
+            self.setUp()
+            with self.assertRaisesRegex(ValueError, "k39-both seed 3"):
+                self.write({}, lambda id, seed, rows: cut(rows) if (id, seed) == ("k39-both", 3) else rows)
+
     def test_slip_ratio_without_progress_is_a_dash(self):
         text = self.write({}, lambda id, seed, rows: [walker(dx=0.0)])
         self.assertIn("| bugünkü | 1 | 0,000 | 0,00 | 0,00 | – |", text)

@@ -127,7 +127,7 @@ namespace Evo.Core.Config
                 root.Error("sim.time_step", "gives more steps in fitness.duration than can be counted");
             // Otherwise the penalties could push a valid individual below an invalid one.
             double limit = -(double)fitness.InvalidFitness;
-            // Slip can grow by at most this much a second: every part grounded and moving at the speed limit.
+            // Metres of slip a second with every part grounded and at the speed limit; the spin of a part is ignored.
             double maxSlipSpeed = QuadrupedTemplate.PartCount * config.Sim.MaxSpeed;
             double penalty = fitness.FallenWeight + fitness.AirborneWeight + fitness.TorsoWeight
                 + fitness.SlipWeight * maxSlipSpeed;

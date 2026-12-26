@@ -7,9 +7,9 @@ Bu belge sonucu değil yolu anlatır: hangi aşamada ne gördük, ne işe yarama
 | Soru | Cevap |
 |---|---|
 | Evrim puanı yükseltiyor mu? | Evet, üç tohumda da |
-| Yaratık ilerliyor mu? | Evet, bugünkü puanla 13 saniyede 5,25–5,78 m |
-| Yürüyor mu? | Kısmen. D3'te üç tohumun ikisinin en iyisi iki bacak üstünde adım atıyor, biri gövdesini sürüklüyor. Dört ayakla yürüyen yok |
-| Uzun koşuda düzelir mi? | Bilinmiyor; şimdiye kadar en çok 10 nesil koşuldu |
+| Yaratık ilerliyor mu? | Evet. 10 nesilde bugünkü puanla 5,25–5,78 m, 100 nesilde cezalı puanlarla 21,9–38,0 m (13 saniyede) |
+| Yürüyor mu? | Kısmen. 100 nesillik altı koşunun birinde en iyi yaratık iki ayakla yürüyor; ikisi sıçrayarak koşuyor, üçü bir ayağıyla itip öbürünü kaydırıyor. En iyilerde dört ayakla yürüyen yok |
+| Uzun koşuda düzelir mi? | Hızlanıyor, ama yürümeye dönmüyor (K-42). Sürünme bitti, kayma azaldı |
 
 ## Projenin aşamaları
 
@@ -20,6 +20,7 @@ Bu belge sonucu değil yolu anlatır: hangi aşamada ne gördük, ne işe yarama
 | 6b, D3 | İlk evrim koşuları: 10 nesilde 5 m aşılıyor. Yalnızca sayılara bakınca hedef (H5) tutmuş gibi | Hareketin izlenmesi gerekti |
 | 7 | Video ve temas ölçümü: üç yaratık da kayıyor, hiçbiri yürümüyor (sonradan ikisi için yanlış çıktı) | Yürüme puanı D5'ten önce denemeyle seçilecek (K-39) |
 | 8a-1 | 2 cm'lik temas eşiği alçak adımı kayma saymış. Dört puanın denemesinde hiçbiri üç tohumda da yürüyüş vermedi | Temas eşiği yeni ölçülerde 5 mm (K-41). Puan seçimi kullanıcıya soruldu |
+| 8a-1, K-42 | İki cezalı puan 100 nesilde 22–38 m giden, iki bacaklı koşucular üretti; ikisi de ölçütü geçmedi | Sıradaki deneme ilerlemeyi atılan adımla sınırlıyor (Faz 8a-1b) |
 
 ## D3: 10 nesillik ilk evrim
 
@@ -104,3 +105,46 @@ Devrik kalanların yerini yürüyenler değil **duranlar** alıyor. Yürüyen bi
 
 - 10 nesil kısa. En iyi birey koşu başına birkaç kez değişti; daha uzun koşuda ne olacağı bilinmiyor.
 - "Ayağını sürüklüyor" ve "itiyor" cümleleri geçici bir testin ham ölçümünden (parça parça kayma yolu), test depoda yok. Adım sayıları ve kayma toplamları `individuals.csv`'de.
+
+## K-42: iki cezalı puanla 100 nesil
+
+K-39'un `gövde` ve `ikisi` koşularının devamı: aynı tohumlar, 10 yerine 100 nesil. Soru: kısa denemede puan mı kötüydü, nesil mi azdı? **Cevap: nesil eklemek hızlandırdı, yürütmedi** (sayılar: `bulgular.md` D5).
+
+### Gövde teması cezalı
+
+![Gövde puanının aşamaları: 9., 25., 50. ve 99. nesil](grafikler/surec-k42-torso.png)
+
+| Tohum | Nesil 9 | Nesil 25 | Nesil 50 | Nesil 99 |
+|---|---|---|---|---|
+| 1 | 15,2 m, kayıyor | 18,4 m | 20,6 m, **yürüyor** | 25,2 m, kayıyor |
+| 2 | 4,5 m, kayıyor | 13,9 m | 22,2 m | 38,0 m, ölçüte göre yürüyor |
+| 3 | 5,2 m, **yürüyor** | 12,9 m, **yürüyor** | 20,5 m | 30,7 m, kayıyor |
+
+- 1. ve 3. tohum yürüyüşü buldu ve kaybetti. Daha hızlı olan her değişiklik kazandı, adımların kaybolması puanı düşürmedi.
+- 2. tohum ölçütü geçiyor ama buna yürüyüş demek zor: kırmızı bacak itiyor, mavi ayak yerdeyken toplam 23 m kayıyor.
+- Üçünde de öbür iki bacak yere neredeyse hiç basmıyor.
+
+### İkisi birden cezalı
+
+![İkisi puanının aşamaları: 9., 25., 50. ve 99. nesil](grafikler/surec-k42-both.png)
+
+| Tohum | Nesil 9 | Nesil 25 | Nesil 50 | Nesil 99 |
+|---|---|---|---|---|
+| 1 | 1,1 m | 17,6 m | 24,8 m | 31,3 m, sıçrayarak koşuyor |
+| 2 | 2,9 m | 12,4 m | 20,3 m | 27,4 m, sıçrayarak koşuyor |
+| 3 | 2,7 m | 3,8 m, **yürüyor** | 7,7 m, **yürüyor** | 21,9 m, **iki ayakla yürüyor** |
+
+- Kayma cezası ayağı yerden kaldırttı. 9. nesilde kayma ilerlemenin 1,4–1,5 katıydı, 99. nesilde 0,12–0,43'ü.
+- 1. ve 2. tohumda yaratık iki ayağı arasında sıçrıyor. Ayaklar 13 saniyede 23–40 kez basıyor, ama adım sayacı 0 ya da 1 gösteriyor: ayak havadayken öbürü de havada.
+- 3. tohum en yavaşı ve tek gerçek yürüyüş: iki ayak 39 ve 38 adım atıyor, yaratık hiç havada kalmıyor.
+
+### Popülasyon
+
+![İkisi puanında nesil nesil dağılım](grafikler/k42-both-asama.png)
+
+"Kayan" burada yalnızca "1 m'yi geçti ama ölçütte kaldı" demek; sıçrayanlar da içinde. Duranların yerini 15–50. nesiller arasında ilerleyenler aldı. 3. tohumda yürüyenler 87. nesilde 57'ye çıktı, son nesilde 27. Öbürleri: [gövde, dağılım](grafikler/k42-torso-asama.png), fitness eğrileri [gövde](grafikler/k42-torso-evrim.png) ve [ikisi](grafikler/k42-both-evrim.png).
+
+### Bu bölümün sınırları
+
+- "Sıçrıyor", "itiyor" ve "kayıyor" yalnız 99. neslin en iyileri için ölçüldü (geçici test, depoda yok). Ara nesillerdeki "yürüyor" K-41 ölçütünden, videodan değil.
+- Bugünkü puan 100 nesille koşulmadı.

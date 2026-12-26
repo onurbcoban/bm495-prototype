@@ -304,3 +304,4 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Bedeli:** Yaklaşık 1 saat koşu. Bugünkü puan 100 nesille denenmiyor, yani uzun koşuda onunla karşılaştırma yok. `gövde` ayak kaydırmayı cezalandırmıyor; uzun koşu kaydırmayı yürüyüşe çevirmek yerine geliştirebilir.
 - **Alternatifler:** Yürüyen genomdan başlatmak (D5'in sorusu değişir). Puana adım ödülü eklemek (yeni formül, kod ve denetim; kullanıcı bunu ayrı bir oturumda ve ayrı bir branch'te planlamak istiyor). Bugünkü puanla D5'e geçmek (gövdesini sürükleyen yine kazanabilir).
 - **SRS/SDD'ye etkisi:** Seçilen puanla birlikte `revizyon-onerileri.md` 7'ye yazılır.
+- **Güncelleme (2026-12-26):** Deneme koşuldu, iki puan da geçmedi (yürüyen en iyi: `gövde` 1/3, `ikisi` 1/3). Puan seçilmedi. Sonraki yol adım tavanı (Faz 8a-1b): kullanıcının onayı o fazın plan dosyasında kayıtlı. Sayılar: `bulgular.md` D5.

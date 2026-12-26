@@ -146,6 +146,33 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
   - Son nesilde yürüyen birey sayısı hiçbir koşuda 1'i geçmiyor. 10 nesilde en iyi koşu başına 1–7 kez değişti; bu deneme "puan kötü" ile "nesil az"ı ayıramıyor.
   - Bugünkü puanın koşusu, eski sütunlarda D3 ile bayt bayt aynı (3000 birey): yeni ölçüler hareketi değiştirmiyor.
   - Parçaların tek tek kayması geçici bir testle ölçüldü (depoda yok); tablodaki öbür sayılar `individuals.csv`'den.
+- **Uzun deneme (K-42, 2026-12-26):** `gövde` ve `ikisi` puanları, 100 nesil × 3 tohum, 100 birey, N = 255, ölçüt aynı (K-41). Komutlar: `tools/deney.py k42 --solver-iterations 255`, `tools/ozet.py k42`. Koşu başına 828–868 s. **İki puan da geçmedi (1/3 ve 1/3).** Altı yaratık da H5'in 5 m'sini en az 4 kat aşıyor (22–38 m).
+
+  | Puan, tohum | Δx (m) | Kayma / Δx | Sayılan adımlar | Ölçüt |
+  |---|---|---|---|---|
+  | gövde 1 | 25,2 | 0,72 | 0 / 7 / 0 / 0 | hayır |
+  | gövde 2 | 38,0 | 0,73 | 12 / 20 / 0 / 0 | evet |
+  | gövde 3 | 30,7 | 0,48 | 0 / 1 / 0 / 0 | hayır |
+  | ikisi 1 | 31,3 | 0,20 | 0 / 0 / 0 / 1 | hayır |
+  | ikisi 2 | 27,4 | 0,12 | 0 / 0 / 0 / 0 | hayır |
+  | ikisi 3 | 21,9 | 0,43 | 39 / 0 / 0 / 38 | evet |
+
+  - **Altısı da iki bacakla gidiyor.** Adım sayacı bunu göstermiyor, çünkü ayak havadayken başka bir ayağın yerde olmasını istiyor (K-41). Ham temas ölçümü (5 mm, 13 s; "basma": en az 1 cm kalkıp yeniden yere değme, başka ayak yerde olmasa da):
+
+    | Puan, tohum | Birinci ayak: yerde, basma, kayma | İkinci ayak: yerde, basma, kayma | Hiçbir parça 5 mm / 2 cm altında değil | Hareket |
+    |---|---|---|---|---|
+    | gövde 1 | kırmızı %28, 28, 1,8 m | mavi %76, 28, 16,3 m | %14 / %1 | biri itiyor, mavi çoğunlukla kayıyor |
+    | gövde 2 | kırmızı %29, 39, 4,1 m | mavi %80, 24, 23,4 m | %7 / %0 | aynı |
+    | gövde 3 | yeşil %18, 32, 1,6 m | mavi %61, 40, 13,2 m | %23 / %4 | aynı, daha az kayarak |
+    | ikisi 1 | mavi %10, 23, 1,0 m | sarı %57, 40, 5,3 m | %35 / %16 | sıçrayarak koşu |
+    | ikisi 2 | kırmızı %10, 32, 1,6 m | sarı %49, 39, 1,6 m | %43 / %26 | sıçrayarak koşu |
+    | ikisi 3 | kırmızı %53, 39, 2,2 m | sarı %68, 38, 7,2 m | %0 / %0 | iki ayakla yürüyüş |
+
+  - **Kayma cezası işe yaradı:** `ikisi`nde kayma ilerlemenin 0,12–0,43'ü, `gövde`de 0,48–0,73'ü. Ama kaymayan hızlı hareket yürüyüş değil sıçrama oldu; puan hızı ödüllendiriyor, adımı ödüllendirmiyor.
+  - **"Nesil az" açıklaması tek başına yetmiyor.** `gövde` 1'in birincisi 21.–51. nesillerin 12'sinde, `gövde` 3'ünki 5.–92. nesillerin 39'unda yürüyordu; ikisini de daha hızlı ama adım saydırmayan yaratıklar geçti.
+  - **Ölçüt iki yönde de yanılıyor:** `gövde` 2 "yürüyor" sayılıyor, oysa mavi ayağı yerdeyken toplam 23 m kayıyor ve sayılan adım başına 1,2 m gidiyor. `ikisi` 1 ve 2 "kayan" sayılıyor, oysa az kayıyor ve 23–40 kez yere basıyor. Ölçüt sonuç görüldükten sonra değiştirilmedi.
+  - Altı koşunun ilk 10 nesli, eş K-39 koşusunun `individuals.csv`'siyle bayt bayt aynı.
+  - Ham temas geçici bir testle ölçüldü (depoda yok); Δx ve havada süreleri kayıttakiyle aynı çıktı.
 
 ## D6: RL ile GA karşılaştırması
 

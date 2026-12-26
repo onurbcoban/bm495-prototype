@@ -1,6 +1,6 @@
-"""Print the D1-D3 result tables as Markdown, computed from the CSV files of the runs.
+"""Print the D1-D3 and K-39 result tables as Markdown, computed from the CSV files of the runs.
 
-Usage: python tools/ozet.py {d1,d2,d3} [--out DIRECTORY]
+Usage: python tools/ozet.py {d1,d2,d3,k39} [--out DIRECTORY]
 """
 import argparse
 import csv
@@ -9,9 +9,19 @@ import sys
 from pathlib import Path
 from statistics import correlation, median
 
-from deney import OUT, PLACEMENTS, SEEDS, configs
+from deney import K39_WEIGHTS, OUT, PLACEMENTS, SEEDS, configs
 
-FLOATS = ("fitness", "dx", "horizontal", "t_fallen", "t_airborne")
+FLOATS = ("fitness", "dx", "horizontal", "t_fallen", "t_airborne", "t_torso", "slip")
+
+# The walking criterion of K-41, fixed before the trial was run.
+STEP = 0.02
+MIN_DX = 1.0
+MAX_DOWN_STEPS = 6  # 1 % of the 13 measured seconds, for t_fallen and t_torso each
+MIN_FOOT_STEPS = 4
+MIN_STEPPING_FEET = 2
+FALLEN_STAGE = 6.5  # seconds: down for more than half of the measured time
+
+K39_LABELS = {"k39-base": "bugünkü", "k39-torso": "gövde", "k39-slip": "kayma", "k39-both": "ikisi"}
 
 
 def runs(out, id, seed, count=1):
@@ -171,14 +181,59 @@ def d3(out):
                "10 nesil (s)"], pairs)])
 
 
+def walks(row):
+    # Times are compared as step counts, so that rounding in their sum cannot move the limit.
+    return bool(not row["invalid"] and not row["early"] and row["dx"] >= MIN_DX
+                and all(round(row[time] / STEP) <= MAX_DOWN_STEPS for time in ("t_fallen", "t_torso"))
+                and sum(row[f"foot_{i}"] >= MIN_FOOT_STEPS for i in range(4)) >= MIN_STEPPING_FEET
+                and row["slip"] < row["dx"])
+
+
+def stage(row):
+    if row["invalid"] or row["t_fallen"] > FALLEN_STAGE:
+        return "devrik"
+    if walks(row):
+        return "yürüyen"
+    return "kayan" if row["dx"] >= MIN_DX else "duran"
+
+
+def k39(out):
+    stages = ("devrik", "duran", "kayan", "yürüyen")
+    best, counts, passing = [], [], []
+    for id in K39_WEIGHTS:
+        label = K39_LABELS[id]
+        walking = 0
+        for seed in SEEDS:
+            genomes = read(out, id, seed)
+            last = max(g["generation"] for g in genomes)
+            genomes = [g for g in genomes if g["generation"] == last]
+            first = min(genomes, key=lambda g: (-g["fitness"], g["index"]))
+            walking += walks(first)
+            best.append([label, seed, num(first["dx"]), num(first["t_fallen"], 2), num(first["t_torso"], 2),
+                         num(first["slip"] / first["dx"], 2) if first["dx"] > 0 else "–",
+                         " / ".join(str(first[f"foot_{i}"]) for i in range(4)),
+                         "evet" if walks(first) else "hayır"])
+            found = [stage(g) for g in genomes]
+            counts.append([label, seed, *map(found.count, stages)])
+        if walking == len(SEEDS):
+            passing.append(label)
+    verdict = (f"Ölçütü sağlayan puanlar: {', '.join(passing) or 'yok'}. "
+               f"Seçilen puan: {passing[0] if passing else 'yok, kullanıcıya sorulur'}.\n")
+    return "\n".join([
+        table("K-39: son neslin en iyisi",
+              ["Puan", "Tohum", "Δx", "t_fallen", "t_torso", "Kayma/Δx", "Ayak adımları", "Yürüyor"], best),
+        table("K-39: son neslin dağılımı", ["Puan", "Tohum", "Devrik", "Duran", "Kayan", "Yürüyen"], counts),
+        verdict])
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Print the D1-D3 result tables.")
-    parser.add_argument("set", choices=("d1", "d2", "d3"))
+    parser = argparse.ArgumentParser(description="Print the D1-D3 and K-39 result tables.")
+    parser.add_argument("set", choices=("d1", "d2", "d3", "k39"))
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     # A redirected Windows stdout defaults to the ANSI code page, which has no ρ.
     sys.stdout.reconfigure(encoding="utf-8")
-    print({"d1": d1, "d2": d2, "d3": d3}[args.set](args.out), end="")
+    print({"d1": d1, "d2": d2, "d3": d3, "k39": k39}[args.set](args.out), end="")
 
 
 if __name__ == "__main__":

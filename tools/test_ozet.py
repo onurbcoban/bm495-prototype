@@ -143,5 +143,105 @@ class SummaryTest(unittest.TestCase):
         self.assertIn("0,123456789", text)
 
 
+K39_HEADER = ("generation,index,fitness,dx,horizontal,t_fallen,t_airborne,t_torso,slip,"
+              "foot_0,foot_1,foot_2,foot_3,invalid,early,steps")
+K39_IDS = ("k39-base", "k39-torso", "k39-slip", "k39-both")
+
+
+def walker(**changes):
+    row = {"generation": 9, "index": 0, "fitness": 1.0, "dx": 2.0, "horizontal": 2.0, "t_fallen": 0.0,
+           "t_airborne": 0.0, "t_torso": 0.0, "slip": 0.5, "foot_0": 4, "foot_1": 4, "foot_2": 0, "foot_3": 0,
+           "invalid": 0, "early": 0, "steps": 750}
+    return {**row, **changes}
+
+
+class WalkingTest(unittest.TestCase):
+    def test_each_condition_at_its_limit_and_one_step_past(self):
+        self.assertTrue(ozet.walks(walker()))
+        self.assertTrue(ozet.walks(walker(dx=1.0)))
+        self.assertFalse(ozet.walks(walker(dx=0.999)))
+        for time in ("t_fallen", "t_torso"):
+            # 6 and 7 physics steps, with the rounding noise of summing 0.02.
+            self.assertTrue(ozet.walks(walker(**{time: 0.12000001})))
+            self.assertFalse(ozet.walks(walker(**{time: 0.14})))
+        self.assertFalse(ozet.walks(walker(foot_1=3)))
+        self.assertTrue(ozet.walks(walker(foot_0=0, foot_2=4)))
+        self.assertTrue(ozet.walks(walker(slip=1.999)))
+        self.assertFalse(ozet.walks(walker(slip=2.0)))
+        self.assertFalse(ozet.walks(walker(invalid=1)))
+        self.assertFalse(ozet.walks(walker(early=1)))
+
+    def test_stage_values_and_priority(self):
+        self.assertEqual(ozet.stage(walker()), "yürüyen")
+        self.assertEqual(ozet.stage(walker(slip=2.0)), "kayan")
+        self.assertEqual(ozet.stage(walker(dx=1.0, slip=5.0)), "kayan")
+        self.assertEqual(ozet.stage(walker(dx=0.999)), "duran")
+        self.assertEqual(ozet.stage(walker(t_fallen=6.5)), "kayan")
+        self.assertEqual(ozet.stage(walker(t_fallen=6.52)), "devrik")
+        self.assertEqual(ozet.stage(walker(invalid=1)), "devrik")
+        self.assertEqual(ozet.stage(walker(dx=0.0, t_fallen=13.0)), "devrik")
+
+
+class K39Test(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.out = Path(directory.name)
+
+    def write(self, passing, rows_of=None):
+        """passing: id -> seeds whose best individual walks."""
+        for id in K39_IDS:
+            for seed in (1, 2, 3):
+                slip = 0.5 if seed in passing.get(id, ()) else 3.0
+                rows = [walker(generation=8, fitness=99.0, slip=9.0),
+                        walker(index=1, fitness=5.0, slip=9.0, dx=0.0),
+                        walker(index=0, fitness=5.0, slip=slip)]
+                if rows_of:
+                    rows = rows_of(id, seed, rows)
+                run = self.out / f"{id}_s{seed}_20260101-000000"
+                run.mkdir()
+                lines = [",".join(str(row[key]) for key in K39_HEADER.split(",")) for row in rows]
+                (run / "individuals.csv").write_text("\n".join([K39_HEADER, *lines, ""]), encoding="utf-8")
+        return ozet.k39(self.out)
+
+    def test_tables_use_the_last_generation_and_the_smaller_index(self):
+        text = self.write({"k39-torso": (1, 2, 3)})
+        self.assertIn("| bugünkü | 1 | 2,000 | 0,00 | 0,00 | 1,50 | 4 / 4 / 0 / 0 | hayır |", text)
+        self.assertIn("| gövde | 3 | 2,000 | 0,00 | 0,00 | 0,25 | 4 / 4 / 0 / 0 | evet |", text)
+        # fallen, standing, sliding, walking
+        self.assertIn("| gövde | 1 | 0 | 1 | 0 | 1 |", text)
+        self.assertIn("| bugünkü | 1 | 0 | 1 | 1 | 0 |", text)
+
+    def test_slip_ratio_without_progress_is_a_dash(self):
+        text = self.write({}, lambda id, seed, rows: [walker(dx=0.0)])
+        self.assertIn("| bugünkü | 1 | 0,000 | 0,00 | 0,00 | – |", text)
+
+    def test_only_both_passing_selects_it(self):
+        text = self.write({"k39-both": (1, 2, 3)})
+        self.assertTrue(text.endswith("Ölçütü sağlayan puanlar: ikisi. Seçilen puan: ikisi.\n"), text)
+
+    def test_the_simplest_passing_score_is_selected(self):
+        text = self.write({"k39-slip": (1, 2, 3), "k39-both": (1, 2, 3)})
+        self.assertTrue(text.endswith("Ölçütü sağlayan puanlar: kayma, ikisi. Seçilen puan: kayma.\n"), text)
+
+    def test_two_of_three_seeds_is_not_enough(self):
+        text = self.write({"k39-base": (1, 3)})
+        self.assertTrue(text.endswith(
+            "Ölçütü sağlayan puanlar: yok. Seçilen puan: yok, kullanıcıya sorulur.\n"), text)
+
+    def test_k39_configs(self):
+        result = configs("k39", 255)
+        self.assertEqual([(c["id"], c["seed"]) for c in result],
+                         [(id, seed) for id in K39_IDS for seed in (1, 2, 3)])
+        weights = {c["id"]: (c["fitness"]["w_fallen"], c["fitness"]["w_airborne"],
+                             c["fitness"]["w_torso"], c["fitness"]["w_slip"]) for c in result}
+        self.assertEqual(weights, {"k39-base": (0.5, 0.5, 0, 0), "k39-torso": (0.5, 0.5, 0.5, 0),
+                                   "k39-slip": (0.5, 0.5, 0, 0.5), "k39-both": (0.5, 0.5, 0.5, 0.5)})
+        evolution = {c["seed"]: c for c in configs("d3", 255) if c["id"] == "d3-evo"}
+        for config in result:
+            rest = {key: value for key, value in config.items() if key not in ("id", "fitness")}
+            self.assertEqual(rest, {k: v for k, v in evolution[config["seed"]].items() if k != "id"})
+
+
 if __name__ == "__main__":
     unittest.main()

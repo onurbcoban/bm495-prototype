@@ -286,3 +286,12 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Neden:** Son nesle bakmak evrimin nasıl ilerlediğini göstermiyor. "İlerliyor ama yürümüyor" gibi ara durumlar puanın neden değiştiğini anlatıyor; rapor ve sunum bunu ister. `bulgular.md` varsayımlara göre düzenli, zamana göre değil.
 - **Bedeli:** Her deneyden sonra en iyinin değiştiği nesillerin videosu üretilir (video başına yaklaşık 17 s, 36 MB; git'e girmez) ve resimler depoya girer (tohum başına yaklaşık 0,3 MB).
 - **Alternatifler:** Yalnızca son neslin videosu (ara durumlar kaybolur). Bütün nesillerin videosu (en iyi çoğu nesilde aynı kaldığı için tekrar).
+
+## K-41: Kayma 5 mm eşiğiyle ölçülür, "yürüme" dört koşulla tanımlanır (2026-12-26)
+
+- **Karar:** Yeni ölçülerde bir parça, en alçak noktası 5 mm'nin altındaysa yerdedir. Kayma, yerdeki parçaların en alçak noktalarının yatay yolunun toplamıdır; ayak adımı, en az 1 cm kalkıp başka bir ayak yerdeyken yeniden basmaktır. "Yürüyor": Δx ≥ 1 m; devrik ve gövdesi yerde geçen süreler en çok 0,13 s; en az iki ayak dörder adım; kayma < Δx. K-39'daki deneme bu ölçütle ve 0,5 ağırlıklarla yapılır; bir puan, üç tohumun üçünde de son neslin en iyisi yürüyorsa geçer. "Havada" ölçüsü ve ayak sensörü 2 cm'de kalır.
+- **Neden:** Faz 7'nin 2 cm'lik eşiği alçak adım atan ayağı "yerde kayıyor" saymış. Ham kayıtta D3'ün 1. ve 3. tohumu iki bacak üstünde adım atıyor; yalnızca 2. tohum gövdesini sürüklüyor. 2 cm ile ölçülen kayma, elle tasarlanmış ve dört ayağıyla basan bir yürüyüşü (oran 1,70) 3. tohumdan (1,40) daha kötü gösteriyordu. 5 mm'de sürüklenen gövde 1,57, yürüyüşler 0,37–0,96. Kayma < Δx sınırı ölçüme değil geometriye dayanır: hep yerde sürüklenen bir nokta en az Δx kadar kayar.
+- **K-39'a etkisi:** Kararın gerekçesindeki "üçü de yürümüyor" cümlesi yanlıştı; doğrusu "biri yürümüyor". Deneme yine yapılır, çünkü bugünkü puan gövdesini sürükleyene yürüyenle aynı puanı veriyor (5,77'ye karşı 5,68 ve 5,25).
+- **Bedeli:** İki ayrı temas eşiği var. Ölçüt iki bacakla yürüyeni de kabul eder; dört ayağın kullanılmasını istemez.
+- **Alternatifler:** 2 cm'de kalmak (yürüyeni kayandan ayırmıyor). Çarpışma kuvvetini fizik motorundan okumak (daha doğru, yerel sahnelerde olay toplama kodu gerekir). Kayma için daha sıkı bir sınır, örneğin 0,3 (denenen 2500 tasarlanmış yürüyüşten hiçbiri geçmiyor).
+- **SRS/SDD'ye etkisi:** H5'in "yürüme" tanımı ve temas eşiği; seçilen puanla birlikte `revizyon-onerileri.md`'ye yazılır.

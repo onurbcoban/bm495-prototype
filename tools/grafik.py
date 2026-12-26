@@ -174,8 +174,9 @@ def frames_of(video):
             fps = capture.get(cv2.CAP_PROP_FPS)
             frames, number = [], -1
             for second in FRAME_SECONDS:
+                # Frame 0 is taken one frame interval after the start, so second t is frame t * fps - 1.
                 # Read in order: seeking by frame number is not exact in compressed video.
-                while number < round(second * fps):
+                while number < round(second * fps) - 1:
                     if not capture.grab():
                         # The replay of an individual that was stopped early.
                         return frames

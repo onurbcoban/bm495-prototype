@@ -125,7 +125,7 @@ class ChartTest(unittest.TestCase):
         self.assertEqual([a.get_title() for a in fig.axes[:6]], ["1 s", "3 s", "5 s", "8 s", "11 s", "14 s"])
         self.assertEqual([a.get_ylabel() for a in fig.axes[::6]], ["yürüme", "kayma"])
         for axes, second in zip(fig.axes, (1, 3, 5, 8, 11, 14) * 2):
-            self.assertAlmostEqual(float(axes.images[0].get_array().mean()), 3 * second * 5, delta=2)
+            self.assertAlmostEqual(float(axes.images[0].get_array().mean()), 3 * (second * 5 - 1), delta=1)
             self.assertEqual(list(axes.get_xticks()) + list(axes.get_yticks()), [])
 
     def test_kareler_height_follows_the_rows(self):
@@ -133,8 +133,8 @@ class ChartTest(unittest.TestCase):
         self.assertGreater(grafik.kareler([video] * 3).get_figheight(), grafik.kareler([video]).get_figheight())
 
     def test_kareler_leaves_the_seconds_after_the_end_empty(self):
-        # 26 frames at 5 fps: the last one is at second 5, where an individual is stopped early.
-        fig = grafik.kareler([self.video("kısa.avi", 26)])
+        # 25 frames at 5 fps: the last one shows second 5, where an individual is stopped early.
+        fig = grafik.kareler([self.video("kısa.avi", 25)])
         self.assertEqual([len(axes.images) for axes in fig.axes], [1, 1, 1, 0, 0, 0])
 
     def test_kareler_names_a_missing_or_broken_video(self):

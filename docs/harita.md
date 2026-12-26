@@ -62,8 +62,8 @@ flowchart TD
     Fit --> Out["ResultWriter: generations.csv,<br/>individuals.csv, best/gen_NNNN.json"]
     Stats --> Out
     Genome -->|"GenomeFile"| Out
-    Out --> Summary["tools/ozet.py:<br/>D1-D3 tabloları"]
-    Out --> Plot["tools/grafik.py:<br/>D2 ve evrim grafikleri"]
+    Out --> Summary["tools/ozet.py:<br/>D1-D3 ve K-39 tabloları"]
+    Out --> Plot["tools/grafik.py:<br/>D2, evrim ve aşama grafikleri,<br/>video kareleri"]
     Out -->|"best/ genomu"| Replay["Replay, FrameRecorder:<br/>aynı Evaluator, PNG kareleri"]
     Replay --> Video["tools/video.py: mp4"]
 ```
@@ -116,7 +116,7 @@ Deney sonuçları [bulgular.md](bulgular.md) dosyasına yazılır.
 | D2 | 100 birey 1 dakikadan kısa sürüyor mu? | NFR-08, TK-05 | `Evaluator`, `Placement` (şerit ve ayrı sahne), `ExperimentRunner` (süre) | 6b | bitti: evet; aralık 0'da 10,3 s, ayrı sahnelerde 33,6 s |
 | D3 | Aynı tohum aynı sonucu veriyor mu? | NFR-01, SDD 7 | `Rng`, `Seeds`, `Evaluator`, `ExperimentRunner` | 6b | bitti: evet, dosyalar bayt bayt aynı; konumdan bağımsızlık şeritte tutmuyor, aralık 0'da tutuyor |
 | D4 | Ayakta duran yaratık evrimleşiyor mu? | H4 (K-05) | GA, ayakta durma fitness'ı | 8b | zaman kalırsa (K-20); GA testli |
-| D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness'ı, iki kontrolcü | 8a, 8c | GA, kontrolcüler ve yürüme fitness'ı testli; sinüs kesin, sinir ağı zaman kalırsa (K-20) |
+| D5 | Yürüme evrimleşiyor mu; sinir ağı sinüsten iyi mi? | H5, FR-YF-09 | yürüme fitness'ı, iki kontrolcü | 8a-1, 8a-2, 8c | GA, kontrolcüler ve yürüme fitness'ı testli; sinüs kesin, sinir ağı zaman kalırsa (K-20) |
 | D6 | RL, GA'dan iyi mi? | K-07 | ML-Agents ajanı | 9 | bahara ertelendi (K-20) |
 
 Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `GenomeTests`, `GenomeGenesTests` ve `GenomeFactoryTests`.
@@ -142,8 +142,10 @@ Bütün deneylerin ortak temeli genomdur (`Genome`, `GenomeBounds`); testleri `G
 | Elitizm | En iyi bireyleri değiştirmeden sonraki nesle aktarmak | `GeneticAlgorithm`, `GaSettings.EliteCount` |
 | Çeşitlilik | Popülasyondaki bireylerin birbirinden ne kadar farklı olduğu (0 = hepsi aynı) | `Diversity` |
 | Nesil istatistiği | Bir neslin en iyi, ortalama, en kötü puanı ve geçersiz sayısı | `GenerationStats` |
-| Fitness | Bir genoma verilen puan: ilerleme eksi devrilme ve havada kalma cezaları | `WalkingFitness`, `FitnessSettings` |
-| Ölçüm | Benzetim boyunca toplanan ilerleme, devrik ve havada süreler | `FitnessTracker`, `Measurement` |
+| Fitness | Bir genoma verilen puan: ilerleme eksi devrilme ve havada kalma cezaları; isteğe bağlı gövde teması ve kayma cezası (K-39) | `WalkingFitness`, `FitnessSettings` |
+| Ölçüm | Benzetim boyunca toplanan ilerleme, devrik, havada ve gövdesi yerde geçen süreler, kayma yolu, ayak adımları | `FitnessTracker`, `Measurement` |
+| Yerde / kayma / ayak adımı | Yerde: en alçak nokta 5 mm'nin altında. Kayma: yerdeki parçaların yatay yolu. Adım: ayağın en az 1 cm kalkıp yeniden basması (K-41) | `QuadrupedTemplate`, `Creature`, `FitnessTracker` |
+| Yürüyor | K-41'in dört koşulunu sağlayan birey | `tools/ozet.py` (`walks`) |
 | Erken durdurma | 5. saniyede ilerlememiş bireyi durdurmak; kalan süreyi son hâliyle geçirmiş sayılır (K-23) | `FitnessTracker` |
 | Deney yapılandırması | Bir deneyin bütün ayarları; hatalı dosya deney başlamadan reddedilir | `ExperimentConfig`, `ConfigLoader`, `SimSettings` |
 | Genom dosyası | Bir genomun JSON hâli; yazılıp aynen geri okunur | `GenomeFile` |

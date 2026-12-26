@@ -28,11 +28,13 @@ Experiments run only in the player (K-35); rebuild after every code change. Exit
 
 ```bash
 python tools/deney.py d1                              # rebuild the player, then run a whole set (D1, D2 or D3)
-python tools/deney.py d2 --solver-iterations N        # d3 likewise; N is 255 (K-36)
-python tools/ozet.py d1                               # print a set's result tables from experiments/out (D1, D2 or D3)
+python tools/deney.py d2 --solver-iterations N        # d3 and k39 likewise; N is 255 (K-36)
+python tools/ozet.py d1                               # print a set's result tables from experiments/out (d1, d2, d3 or k39)
 python tools/video.py <run>/best/gen_NNNN.json        # replay a genome with the existing player, write experiments/videos/*.mp4
 python tools/grafik.py d2                             # draw docs/grafikler/d2-sure.png
 python tools/grafik.py evrim <run> [<run> ...]        # fitness curves, one run directory per seed of one experiment id
+python tools/grafik.py asama <run> [<run> ...]        # fallen / standing / sliding / walking counts per generation
+python tools/grafik.py kareler <mp4> [...] --ad NAME  # frames of replays, one row per video
 python -m unittest discover -s tools                  # tests of the Python tools
 python tools/harita.py           # regenerate the map and its HTML page
 python tools/harita.py --check   # exit 1 if the generated section is behind the code

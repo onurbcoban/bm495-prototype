@@ -130,6 +130,22 @@ Her deneyin sonucu ve SRS/SDD'ye etkisi. Sayılar hangi makinede ölçüldüyse 
   - Renkler videodaki bacak renkleri. Ölçüm 2.–15. saniye arası, her adımda; "yerde" = parçanın en alçak noktası 2 cm'nin altında (`ContactHeight`), kayma hızı = o noktanın yatay hızı. Geçici bir PlayMode testiyle ölçüldü, test depoda yok.
   - Fitness bunu göremiyor: yalnızca ilerlemeye, 60°'yi aşan eğime ve havada kalmaya bakıyor. 2. tohum gövdesini yerde sürürken eğimi 60°'nin altında kaldığı için ceza almıyor (toplam 0,02 s).
   - 100 nesilde yürüyüşe dönüşüp dönüşmediği bilinmiyor.
+- **Düzeltme (Faz 8a-1, 2026-12-26): yukarıdaki "hiçbiri yürümüyor" sonucu 1. ve 3. tohum için yanlış.** 2 cm'lik temas eşiği, 1–2 cm'den alçak kalkıp öne geçen ayağı da "yerde ve kayıyor" saymış. 5 mm eşiğiyle (K-41) aynı üç yaratık: 1. tohum 37 ve 38 adım, kayma/ilerleme 0,44; 3. tohum 13 ve 27 adım, 0,57. İkisi de **iki bacak üstünde adım atıyor**, öbür iki bacak yere değmiyor. 2. tohum gerçekten gövdesini sürüklüyor: gövde 13 saniyenin tamamında yerde, oran 1,57.
+- **Yürüme puanı denemesi (K-39, Faz 8a-1, 2026-12-26):** Dört puan, 10 nesil × 3 tohum, 100 birey, N = 255. Ölçüt ve ağırlıklar koşudan önce yazıldı (K-41). Komutlar: `tools/deney.py k39 --solver-iterations 255`, `tools/ozet.py k39`. **Hiçbir puan ölçütü sağlamadı** (üç tohumun üçünde de son neslin en iyisi yürümeli):
+
+  | Puan | Yürüyen en iyi | Son neslin en iyisi, tohum 1 / 2 / 3 | Δx (m) | Kayma / Δx |
+  |---|---|---|---|---|
+  | Bugünkü | 2 / 3 | yürüyor / gövdesini sürüklüyor / yürüyor | 5,68 / 5,78 / 5,25 | 0,44 / 1,57 / 0,57 |
+  | Gövde teması cezalı | 1 / 3 | ayağını sürüklüyor / ayağını sürüklüyor / yürüyor | 15,17 / 4,49 / 5,25 | 1,15 / 1,32 / 0,57 |
+  | Kayma cezalı | 0 / 3 | duruyor / duruyor / gövdesini sürüklüyor | 0,01 / 0,00 / 2,89 | – / – / 1,17 |
+  | İkisi birden | 0 / 3 | ayağını sürüklüyor / üç ayakla adım atıyor ama kayıyor / ayağını sürüklüyor | 1,11 / 2,88 / 2,68 | 1,45 / 1,43 / 1,47 |
+
+  - **Gövde cezası sürünmeyi bitiriyor, ayak kaydırmayı bitirmiyor.** 1. tohum 13 saniyede 15,2 m gitti (1,17 m/s, şimdiye kadarki en hızlısı), ama yürümüyor: bir ayağı sürenin %84'ünde yerde ve 13,8 m ileri kayıyor, öbür ayaklar itiyor.
+  - **Kayma cezası tek başına yerinde durmayı öğretti** (iki tohumda en iyi birey hiç ilerlemiyor). K-39'da yazılan risk gerçekleşti.
+  - **İki ceza birlikteyken** üç tohum da ayakta, gövdesi yerden ayrık ve ileri gidiyor; ama yavaş ve hâlâ kayıyor.
+  - Son nesilde yürüyen birey sayısı hiçbir koşuda 1'i geçmiyor. 10 nesilde en iyi koşu başına 1–7 kez değişti; bu deneme "puan kötü" ile "nesil az"ı ayıramıyor.
+  - Bugünkü puanın koşusu, eski sütunlarda D3 ile bayt bayt aynı (3000 birey): yeni ölçüler hareketi değiştirmiyor.
+  - Parçaların tek tek kayması geçici bir testle ölçüldü (depoda yok); tablodaki öbür sayılar `individuals.csv`'den.
 
 ## D6: RL ile GA karşılaştırması
 

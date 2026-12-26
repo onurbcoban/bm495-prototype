@@ -279,6 +279,7 @@ Her kararın tarihi, kendisi, gerekçesi ve değerlendirilen alternatifleri. Bir
 - **Bedeli:** Yaklaşık 13 dakika koşu (12 koşu; D3'te 10 nesil 66 s sürdü) ve yeni ölçülerin kodu, testleri ve denetimi. D1–D3 bugünkü puanla ölçüldü; onların sonuçları değişmez, ama fitness değerleri D5'inkilerle karşılaştırılamaz.
 - **Alternatifler:** İki cezayı denemeden eklemek (ağırlık ölçülmeden seçilir). Yalnızca gövde temasını devrilme saymak (1. ve 3. tohumun ayak kaydırmasını engellemez). Puanı değiştirmeyip temas ve kaymayı raporlamak.
 - **SRS/SDD'ye etkisi:** SDD Eş. 5.4, SRS FR-FT-01 ve Plan H5; seçilen puanla birlikte `revizyon-onerileri.md`'ye yazılır.
+- **Güncelleme (2026-12-26):** Deneme koşuldu, dört puanın hiçbiri ölçütü (K-41) sağlamadı: yürüyen en iyi sayısı bugünkü 2, gövde 1, kayma 0, ikisi 0 (3 tohumda). Karardaki kurala göre seçim kullanıcıya soruldu.
 
 ## K-40: Süreç aşama aşama kaydedilir (2026-12-26)
 

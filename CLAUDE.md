@@ -28,8 +28,8 @@ Experiments run only in the player (K-35); rebuild after every code change. Exit
 
 ```bash
 python tools/deney.py d1                              # rebuild the player, then run a whole set (D1, D2 or D3)
-python tools/deney.py d2 --solver-iterations N        # d3 and k39 likewise; N is 255 (K-36)
-python tools/ozet.py d1                               # print a set's result tables from experiments/out (d1, d2, d3 or k39)
+python tools/deney.py d2 --solver-iterations N        # d3, k39 and k42 likewise; N is 255 (K-36)
+python tools/ozet.py d1                               # print a set's result tables from experiments/out (d1, d2, d3, k39 or k42)
 python tools/video.py <run>/best/gen_NNNN.json        # replay a genome with the existing player, write experiments/videos/*.mp4
 python tools/grafik.py d2                             # draw docs/grafikler/d2-sure.png
 python tools/grafik.py evrim <run> [<run> ...]        # fitness curves, one run directory per seed of one experiment id

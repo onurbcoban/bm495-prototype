@@ -1,6 +1,6 @@
-"""Print the D1-D3 and K-39 result tables as Markdown, computed from the CSV files of the runs.
+"""Print the D1-D3, K-39 and K-42 result tables as Markdown, computed from the CSV files of the runs.
 
-Usage: python tools/ozet.py {d1,d2,d3,k39} [--out DIRECTORY]
+Usage: python tools/ozet.py {d1,d2,d3,k39,k42} [--out DIRECTORY]
 """
 import argparse
 import csv
@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from statistics import correlation, median
 
-from deney import K39_WEIGHTS, OUT, PLACEMENTS, SEEDS, configs
+from deney import K39_WEIGHTS, K42_WEIGHTS, OUT, PLACEMENTS, SEEDS, configs
 
 FLOATS = ("fitness", "dx", "horizontal", "t_fallen", "t_airborne", "t_torso", "slip")
 
@@ -22,6 +22,7 @@ MIN_STEPPING_FEET = 2
 FALLEN_STAGE = 6.5  # seconds: down for more than half of the measured time
 
 K39_LABELS = {"k39-base": "bugünkü", "k39-torso": "gövde", "k39-slip": "kayma", "k39-both": "ikisi"}
+K42_LABELS = {"k42-torso": "gövde", "k42-both": "ikisi"}
 
 
 def runs(out, id, seed, count=1):
@@ -197,12 +198,12 @@ def stage(row):
     return "kayan" if row["dx"] >= MIN_DX else "duran"
 
 
-def k39(out):
+def walking_scores(out, title, labels):
+    """The tables and the choice among the scores of labels (id -> name), simplest first."""
     stages = ("devrik", "duran", "kayan", "yürüyen")
     best, counts, passing = [], [], []
     shape = None
-    for id in K39_WEIGHTS:
-        label = K39_LABELS[id]
+    for id, label in labels.items():
         walking = 0
         for seed in SEEDS:
             genomes = read(out, id, seed)
@@ -226,20 +227,28 @@ def k39(out):
     verdict = (f"Ölçütü sağlayan puanlar: {', '.join(passing) or 'yok'}. "
                f"Seçilen puan: {passing[0] if passing else 'yok, kullanıcıya sorulur'}.\n")
     return "\n".join([
-        table("K-39: son neslin en iyisi",
+        table(f"{title}: son neslin en iyisi",
               ["Puan", "Tohum", "Δx", "t_fallen", "t_torso", "Kayma/Δx", "Ayak adımları", "Yürüyor"], best),
-        table("K-39: son neslin dağılımı", ["Puan", "Tohum", "Devrik", "Duran", "Kayan", "Yürüyen"], counts),
+        table(f"{title}: son neslin dağılımı", ["Puan", "Tohum", "Devrik", "Duran", "Kayan", "Yürüyen"], counts),
         verdict])
 
 
+def k39(out):
+    return walking_scores(out, "K-39", {id: K39_LABELS[id] for id in K39_WEIGHTS})
+
+
+def k42(out):
+    return walking_scores(out, "K-42", {id: K42_LABELS[id] for id in K42_WEIGHTS})
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Print the D1-D3 and K-39 result tables.")
-    parser.add_argument("set", choices=("d1", "d2", "d3", "k39"))
+    parser = argparse.ArgumentParser(description="Print the D1-D3, K-39 and K-42 result tables.")
+    parser.add_argument("set", choices=("d1", "d2", "d3", "k39", "k42"))
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     # A redirected Windows stdout defaults to the ANSI code page, which has no ρ.
     sys.stdout.reconfigure(encoding="utf-8")
-    print({"d1": d1, "d2": d2, "d3": d3, "k39": k39}[args.set](args.out), end="")
+    print({"d1": d1, "d2": d2, "d3": d3, "k39": k39, "k42": k42}[args.set](args.out), end="")
 
 
 if __name__ == "__main__":

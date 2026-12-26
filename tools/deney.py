@@ -1,7 +1,7 @@
-"""Build the player and run the D1-D3 and K-39 experiments, one process per config.
+"""Build the player and run the D1-D3, K-39 and K-42 experiments, one process per config.
 
 Usage: python tools/deney.py d1
-       python tools/deney.py {d2,d3,k39} --solver-iterations N
+       python tools/deney.py {d2,d3,k39,k42} --solver-iterations N
 """
 import argparse
 import json
@@ -28,6 +28,8 @@ PLACEMENTS = {"lanes20": {"placement": "lanes", "lane_spacing": 20},
 
 # The (w_torso, w_slip) of each candidate walking score (K-39), simplest first.
 K39_WEIGHTS = {"k39-base": (0, 0), "k39-torso": (0.5, 0), "k39-slip": (0, 0.5), "k39-both": (0.5, 0.5)}
+# The two scores of K-39 that are tried again over more generations (K-42).
+K42_WEIGHTS = {"k42-torso": (0.5, 0), "k42-both": (0.5, 0.5)}
 
 
 def experiment(name, placement, iterations, seed=1, group_size=100, population_size=100,
@@ -62,11 +64,12 @@ def configs(name, solver_iterations=None):
         # Each seed twice: the pairs must give identical results.
         result += [experiment("d3-evo", "lanes0", solver_iterations, seed, generations=10, early_stop=True)
                    for seed in SEEDS for _ in range(2)]
-    elif name == "k39":
-        # d3-evo with only the fitness weights changed.
-        result += [experiment(id, "lanes0", solver_iterations, seed, generations=10, early_stop=True,
+    elif name in ("k39", "k42"):
+        # d3-evo with only the fitness weights changed, and for k42 the number of generations.
+        weights, generations = (K39_WEIGHTS, 10) if name == "k39" else (K42_WEIGHTS, 100)
+        result += [experiment(id, "lanes0", solver_iterations, seed, generations=generations, early_stop=True,
                               fitness={"w_fallen": 0.5, "w_airborne": 0.5, "w_torso": torso, "w_slip": slip})
-                   for id, (torso, slip) in K39_WEIGHTS.items() for seed in SEEDS]
+                   for id, (torso, slip) in weights.items() for seed in SEEDS]
     else:
         raise ValueError(f"unknown set: {name}")
     return result
@@ -100,9 +103,9 @@ def run(experiments, out=OUT):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build the player and run the D1-D3 and K-39 experiments.")
-    parser.add_argument("set", choices=("d1", "d2", "d3", "k39"))
-    parser.add_argument("--solver-iterations", type=int, metavar="N", help="required for d2, d3 and k39")
+    parser = argparse.ArgumentParser(description="Build the player and run the D1-D3, K-39 and K-42 experiments.")
+    parser.add_argument("set", choices=("d1", "d2", "d3", "k39", "k42"))
+    parser.add_argument("--solver-iterations", type=int, metavar="N", help="required for d2, d3, k39 and k42")
     args = parser.parse_args()
     if args.set == "d1" and args.solver_iterations is not None:
         parser.error("--solver-iterations does not apply to d1, which sweeps it")

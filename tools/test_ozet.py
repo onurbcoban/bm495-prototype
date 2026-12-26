@@ -188,9 +188,9 @@ class K39Test(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.out = Path(directory.name)
 
-    def write(self, passing, rows_of=None):
+    def write(self, passing, rows_of=None, ids=K39_IDS, summarize=ozet.k39):
         """passing: id -> seeds whose best individual walks."""
-        for id in K39_IDS:
+        for id in ids:
             for seed in (1, 2, 3):
                 slip = 0.5 if seed in passing.get(id, ()) else 3.0
                 rows = [walker(generation=8, fitness=99.0, slip=9.0),
@@ -202,7 +202,7 @@ class K39Test(unittest.TestCase):
                 run.mkdir()
                 lines = [",".join(str(row[key]) for key in K39_HEADER.split(",")) for row in rows]
                 (run / "individuals.csv").write_text("\n".join([K39_HEADER, *lines, ""]), encoding="utf-8")
-        return ozet.k39(self.out)
+        return summarize(self.out)
 
     def test_tables_use_the_last_generation_and_the_smaller_index(self):
         text = self.write({"k39-torso": (1, 2, 3)})
@@ -247,6 +247,48 @@ class K39Test(unittest.TestCase):
         for config in result:
             rest = {key: value for key, value in config.items() if key not in ("id", "fitness")}
             self.assertEqual(rest, {k: v for k, v in evolution[config["seed"]].items() if k != "id"})
+
+class K42Test(unittest.TestCase):
+    setUp = K39Test.setUp
+
+    def write(self, passing, rows_of=None):
+        return K39Test.write(self, passing, rows_of, ids=("k42-torso", "k42-both"), summarize=ozet.k42)
+
+    def test_only_both_passing_selects_it(self):
+        text = self.write({"k42-both": (1, 2, 3)})
+        self.assertTrue(text.endswith("Ölçütü sağlayan puanlar: ikisi. Seçilen puan: ikisi.\n"), text)
+
+    def test_the_simpler_passing_score_is_selected(self):
+        text = self.write({"k42-torso": (1, 2, 3), "k42-both": (1, 2, 3)})
+        self.assertTrue(text.endswith("Ölçütü sağlayan puanlar: gövde, ikisi. Seçilen puan: gövde.\n"), text)
+
+    def test_two_of_three_seeds_is_not_enough(self):
+        text = self.write({"k42-torso": (1, 3)})
+        self.assertTrue(text.endswith(
+            "Ölçütü sağlayan puanlar: yok. Seçilen puan: yok, kullanıcıya sorulur.\n"), text)
+
+    def test_titles_name_k42(self):
+        text = self.write({})
+        self.assertIn("K-42: son neslin en iyisi", text)
+        self.assertIn("K-42: son neslin dağılımı", text)
+        self.assertNotIn("K-39", text)
+
+    def test_an_interrupted_run_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "k42-both seed 3"):
+            self.write({}, lambda id, seed, rows: rows[:1] if (id, seed) == ("k42-both", 3) else rows)
+
+    def test_k42_configs(self):
+        result = configs("k42", 255)
+        self.assertEqual([(c["id"], c["seed"]) for c in result],
+                         [(id, seed) for id in ("k42-torso", "k42-both") for seed in (1, 2, 3)])
+        weights = {c["id"]: (c["fitness"]["w_fallen"], c["fitness"]["w_airborne"],
+                             c["fitness"]["w_torso"], c["fitness"]["w_slip"]) for c in result}
+        self.assertEqual(weights, {"k42-torso": (0.5, 0.5, 0.5, 0), "k42-both": (0.5, 0.5, 0.5, 0.5)})
+        short = {(c["id"], c["seed"]): c for c in configs("k39", 255)}
+        for config in result:
+            self.assertEqual(config["generations"], 100)
+            twin = short[config["id"].replace("k42", "k39"), config["seed"]]
+            self.assertEqual({**config, "id": twin["id"], "generations": twin["generations"]}, twin)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 using System;
 using Evo.Core.Fitness;
+using Evo.Core.Genomes;
 using NUnit.Framework;
 
 namespace Evo.Core.Tests
@@ -208,6 +209,132 @@ namespace Evo.Core.Tests
 
             Assert.IsFalse(tracker.Done);
             Assert.Throws<InvalidOperationException>(() => tracker.Finish());
+        }
+
+        // 10 steps of 0.1 s, warmup ends at step 2, so steps 3 to 10 are measured.
+        private static FitnessSettings Short(bool earlyStop = false) => new FitnessSettings
+        {
+            Duration = 1, Warmup = 0.2, EarlyStop = earlyStop, EarlyStopTime = 0.5
+        };
+
+        // feet: height of each leg's lower part at step n; null keeps every foot well above the ground.
+        private static Measurement RunShort(FitnessSettings settings, Func<int, double> slip = null,
+            Func<int, float> torso = null, Func<int, int, float> feet = null)
+        {
+            var tracker = new FitnessTracker(settings, 0.1);
+            var heights = new float[QuadrupedTemplate.PartCount];
+            for (int n = 1; !tracker.Done; n++)
+            {
+                for (int i = 0; i < heights.Length; i++)
+                    heights[i] = 0.1f;
+                heights[0] = torso?.Invoke(n) ?? 0.1f;
+                for (int leg = 0; leg < QuadrupedTemplate.LegCount; leg++)
+                    heights[QuadrupedTemplate.LowerPart(leg)] = feet?.Invoke(leg, n) ?? 0.1f;
+                tracker.Step(0, 0, 0, false, slip?.Invoke(n) ?? 0, heights);
+            }
+            return tracker.Finish();
+        }
+
+        [Test]
+        public void Slip_is_summed_over_the_measured_steps_only()
+        {
+            Assert.AreEqual(1.6, RunShort(Short(), slip: n => 2).Slip, 1e-9);
+            Assert.AreEqual(0, RunShort(Short(), slip: n => n <= 2 ? 2 : 0).Slip);
+        }
+
+        [Test]
+        public void Torso_is_grounded_below_five_millimetres()
+        {
+            Assert.AreEqual(0.3, RunShort(Short(), torso: n => n <= 5 ? 0.0049f : 0.0051f).TorsoSeconds, 1e-9);
+            Assert.AreEqual(0, RunShort(Short(), torso: n => 0.005f).TorsoSeconds);
+        }
+
+        [Test]
+        public void Torso_contact_and_slip_are_penalised_by_their_weights()
+        {
+            var m = new Measurement { Dx = 1, TorsoSeconds = 0.3, Slip = 1.6 };
+            var weighted = new FitnessSettings { TorsoWeight = 0.5, SlipWeight = 0.25 };
+
+            Assert.AreEqual(0.45f, WalkingFitness.Of(m, weighted), 1e-6f);
+        }
+
+        [Test]
+        public void Zero_weights_give_the_same_float_as_the_old_formula()
+        {
+            var m = new Measurement
+            {
+                Dx = 5.8123456789, FallenSeconds = 0.14, AirborneSeconds = 0.06, TorsoSeconds = 12.9, Slip = 7.3
+            };
+
+            Assert.AreEqual((float)(m.Dx - 0.5 * m.FallenSeconds - 0.5 * m.AirborneSeconds),
+                WalkingFitness.Of(m, new FitnessSettings()));
+        }
+
+        [Test]
+        public void Early_stop_extends_slip_and_torso_contact_to_the_end()
+        {
+            Measurement down = RunShort(Short(true), slip: n => 1, torso: n => 0);
+            Measurement up = RunShort(Short(true), slip: n => 1, torso: n => n < 5 ? 0 : 0.1f);
+
+            Assert.IsTrue(down.StoppedEarly);
+            Assert.AreEqual(0.8, down.Slip, 1e-9);
+            Assert.AreEqual(0.8, down.TorsoSeconds, 1e-9);
+            Assert.AreEqual(0.2, up.TorsoSeconds, 1e-9);
+        }
+
+        // Leg 0 follows the given heights from step 1 (the last one repeats); the other feet stay down.
+        private static int Steps0(params float[] path) =>
+            RunShort(Short(), feet: (leg, n) => leg == 0 ? path[Math.Min(n, path.Length) - 1] : 0).FootSteps[0];
+
+        [Test]
+        public void Foot_step_needs_a_lift_of_one_centimetre_and_a_landing()
+        {
+            Assert.AreEqual(1, Steps0(0, 0, 0.02f, 0));
+            Assert.AreEqual(0, Steps0(0, 0, 0.0099f, 0));
+            Assert.AreEqual(1, Steps0(0, 0, 0.01f, 0));
+            Assert.AreEqual(0, Steps0(0, 0, 0.02f), "still in the air at the end");
+        }
+
+        [Test]
+        public void Foot_in_the_air_when_warmup_ends_is_not_counted_until_it_has_landed()
+        {
+            Assert.AreEqual(0, Steps0(0, 0.02f, 0.02f, 0));
+            Assert.AreEqual(1, Steps0(0, 0.02f, 0.02f, 0, 0.02f, 0));
+        }
+
+        [Test]
+        public void Foot_step_without_another_foot_on_the_ground_does_not_count()
+        {
+            // All four feet rise at step 4; the torso being down is no support.
+            Measurement m = RunShort(Short(), torso: n => 0,
+                feet: (leg, n) => n == 4 || (leg == 0 && (n == 3 || n == 5)) ? 0.02f : 0);
+
+            CollectionAssert.AreEqual(new[] { 0, 0, 0, 0 }, m.FootSteps);
+        }
+
+        [Test]
+        public void Each_leg_counts_its_own_steps()
+        {
+            Measurement m = RunShort(Short(), feet: (leg, n) =>
+                (leg == 1 && (n == 3 || n == 5)) || (leg == 3 && n == 7) ? 0.02f : 0);
+
+            CollectionAssert.AreEqual(new[] { 0, 2, 0, 1 }, m.FootSteps);
+        }
+
+        [Test]
+        public void Non_finite_slip_speed_is_invalid()
+        {
+            Assert.IsTrue(RunShort(Short(), slip: n => n == 4 ? double.NaN : 0).Invalid);
+        }
+
+        [Test]
+        public void Four_argument_step_leaves_the_new_measures_at_zero()
+        {
+            Measurement m = Run(new FitnessSettings(), n => 0.5 * n * Dt);
+
+            Assert.AreEqual(0, m.TorsoSeconds);
+            Assert.AreEqual(0, m.Slip);
+            CollectionAssert.AreEqual(new[] { 0, 0, 0, 0 }, m.FootSteps);
         }
 
         private static Measurement Run(FitnessSettings settings, Func<int, double> x,

@@ -16,7 +16,7 @@ namespace Evo.Core.Tests
     public class AuditPhase3ResultFilesTests
     {
         const string GenerationsHeader = "generation,best,mean,worst,std,diversity,invalid,sim_steps,eval_seconds\n";
-        const string IndividualsHeader = "generation,index,fitness,dx,horizontal,t_fallen,t_airborne,invalid,early,steps\n";
+        const string IndividualsHeader = "generation,index,fitness,dx,horizontal,t_fallen,t_airborne,t_torso,slip,foot_0,foot_1,foot_2,foot_3,invalid,early,steps\n";
         static readonly DateTime Now = new DateTime(2026, 12, 25, 9, 8, 7);
 
         string root;
@@ -103,7 +103,7 @@ namespace Evo.Core.Tests
             {
                 writer.WriteGeneration(3, population, measurements, new[] { 2.5f, 2.5f }, 1.75);
                 Assert.That(ReadShared(Path.Combine(dir, "individuals.csv")), Is.EqualTo(IndividualsHeader +
-                    "3,0,2.5,1.5,2.25,0.5,0.25,0,0,750\n" + "3,1,2.5,-0.125,3,10.02,0,0,1,250\n"));
+                    "3,0,2.5,1.5,2.25,0.5,0.25,0,0,0,0,0,0,0,0,750\n" + "3,1,2.5,-0.125,3,10.02,0,0,0,0,0,0,0,0,1,250\n"));
                 // Equal fitness and identical genomes: std 0, diversity 0.
                 Assert.That(ReadShared(Path.Combine(dir, "generations.csv")), Is.EqualTo(GenerationsHeader +
                     "3,2.5,2.5,2.5,0,0,0,1000,1.75\n"));
@@ -120,7 +120,7 @@ namespace Evo.Core.Tests
             using (var writer = new ResultWriter(dir, Config(), "{}"))
                 writer.WriteGeneration(0, Same(2), measurements, new[] { -1e6f, 1f }, 2);
             Assert.That(ReadShared(Path.Combine(dir, "individuals.csv")), Is.EqualTo(IndividualsHeader +
-                "0,0,-1000000,0,0,0,0,1,0,12\n" + "0,1,1,1,1,0,0,0,0,750\n"));
+                "0,0,-1000000,0,0,0,0,0,0,0,0,0,0,1,0,12\n" + "0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,750\n"));
             string[] row = ReadShared(Path.Combine(dir, "generations.csv")).Split('\n')[1].Split(',');
             Assert.That(row[1], Is.EqualTo("1"));
             Assert.That(row[6], Is.EqualTo("1"));

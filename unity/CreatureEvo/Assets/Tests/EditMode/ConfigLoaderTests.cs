@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using Evo.Core.Config;
+using Evo.Core.Fitness;
 using Evo.Core.Genomes;
 using NUnit.Framework;
 
@@ -151,6 +152,35 @@ namespace Evo.Core.Tests
             "start_from_reference: only allowed when controller is \"sine\"")]
         public void Bad_field_is_rejected(string field, string expected) =>
             StringAssert.Contains(expected, Error("{\"id\":\"a\"," + field + "}"));
+
+        [Test]
+        public void New_weights_default_to_zero_and_are_read()
+        {
+            FitnessSettings defaults = ConfigLoader.Parse("{\"id\":\"a\"}").Fitness;
+            FitnessSettings read = ConfigLoader.Parse(
+                "{\"id\":\"a\",\"fitness\":{\"w_torso\":0.5,\"w_slip\":0.25}}").Fitness;
+
+            Assert.AreEqual(0, defaults.TorsoWeight);
+            Assert.AreEqual(0, defaults.SlipWeight);
+            Assert.AreEqual(0.5, read.TorsoWeight);
+            Assert.AreEqual(0.25, read.SlipWeight);
+        }
+
+        [TestCase("\"w_torso\":-1", "fitness.w_torso: must be at least 0")]
+        [TestCase("\"w_slip\":-1", "fitness.w_slip: must be at least 0")]
+        [TestCase("\"w_torso\":NaN", "")]
+        [TestCase("\"w_slip\":NaN", "")]
+        public void Bad_new_weight_is_rejected(string field, string expected) =>
+            StringAssert.Contains(expected, Error("{\"id\":\"a\",\"fitness\":{" + field + "}}"));
+
+        [Test]
+        public void Slip_weight_is_limited_by_the_largest_possible_penalty()
+        {
+            const string format = "{{\"id\":\"a\",\"fitness\":{{\"w_fallen\":0,\"w_airborne\":0,\"w_slip\":{0}}}}}";
+
+            Assert.AreEqual(148, ConfigLoader.Parse(string.Format(format, 148)).Fitness.SlipWeight);
+            StringAssert.Contains("w_slip", Error(string.Format(format, 149)));
+        }
 
         [Test]
         public void Start_from_reference_is_read() =>

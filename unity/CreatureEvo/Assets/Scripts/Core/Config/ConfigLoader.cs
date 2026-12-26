@@ -85,6 +85,8 @@ namespace Evo.Core.Config
             Positive(fitness, "warmup", ref settings.Warmup);
             NonNegative(fitness, "w_fallen", ref settings.FallenWeight);
             NonNegative(fitness, "w_airborne", ref settings.AirborneWeight);
+            NonNegative(fitness, "w_torso", ref settings.TorsoWeight);
+            NonNegative(fitness, "w_slip", ref settings.SlipWeight);
 
             JsonFields earlyStop = root.Object("early_stop");
             earlyStop.Read("enabled", ref settings.EarlyStop);
@@ -125,9 +127,13 @@ namespace Evo.Core.Config
                 root.Error("sim.time_step", "gives more steps in fitness.duration than can be counted");
             // Otherwise the penalties could push a valid individual below an invalid one.
             double limit = -(double)fitness.InvalidFitness;
-            if ((fitness.FallenWeight + fitness.AirborneWeight) * fitness.Duration >= limit)
+            // Slip can grow by at most this much a second: every part grounded and moving at the speed limit.
+            double maxSlipSpeed = QuadrupedTemplate.PartCount * config.Sim.MaxSpeed;
+            double penalty = fitness.FallenWeight + fitness.AirborneWeight + fitness.TorsoWeight
+                + fitness.SlipWeight * maxSlipSpeed;
+            if (penalty * fitness.Duration >= limit)
                 root.Error("fitness", FormattableString.Invariant(
-                    $"(w_fallen + w_airborne) * duration must be less than {limit}"));
+                    $"(w_fallen + w_airborne + w_torso + w_slip * {maxSlipSpeed}) * duration must be less than {limit}"));
         }
 
         private static void AtLeastOne(JsonFields fields, string name, ref int target) =>

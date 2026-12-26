@@ -14,6 +14,10 @@ namespace Evo.Core.Genomes
         public const float SpawnClearance = 0.01f;
         // A part whose lowest point is below this height touches the ground.
         public const float ContactHeight = 0.02f;
+        // ContactHeight is lenient: a foot swinging low counts as touching. This one means resting or scraping.
+        public const float GroundedHeight = 0.005f;
+        // A foot must rise this far for the move to count as a step.
+        public const float StepHeight = 0.01f;
 
         public static readonly GeneRange TorsoX = new GeneRange(0.2f, 0.6f);
         public static readonly GeneRange TorsoY = new GeneRange(0.1f, 0.3f);

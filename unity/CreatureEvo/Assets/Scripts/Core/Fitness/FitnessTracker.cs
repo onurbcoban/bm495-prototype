@@ -1,4 +1,5 @@
 using System;
+using Evo.Core.Genomes;
 
 namespace Evo.Core.Fitness
 {
@@ -13,6 +14,13 @@ namespace Evo.Core.Fitness
         private double _startX, _startZ, _dx, _dz;
         private int _steps, _fallenSteps, _airborneSteps;
         private bool _invalid, _stoppedEarly;
+        private int _torsoSteps;
+        private double _slip;
+        // Per leg. armed: the foot has been on the ground, so its next landing ends a full step.
+        private readonly int[] _footSteps = new int[QuadrupedTemplate.LegCount];
+        private readonly bool[] _armed = new bool[QuadrupedTemplate.LegCount];
+        private readonly bool[] _unsupported = new bool[QuadrupedTemplate.LegCount];
+        private readonly float[] _peak = new float[QuadrupedTemplate.LegCount];
 
         public FitnessTracker(FitnessSettings settings, double stepSeconds)
         {
@@ -26,12 +34,14 @@ namespace Evo.Core.Fitness
         public bool Done => _invalid || _stoppedEarly || _steps >= _totalSteps;
 
         // Call once after each physics step. tilt: radians from vertical.
-        public void Step(double x, double z, double tilt, bool airborne)
+        // slipSpeed: sum of the horizontal speeds of the grounded parts, m/s.
+        // heights: height of each part's lowest point, indexed by part id; null when not measured.
+        public void Step(double x, double z, double tilt, bool airborne, double slipSpeed = 0, float[] heights = null)
         {
             if (Done)
                 return;
             _steps++;
-            if (!double.IsFinite(x) || !double.IsFinite(z) || !double.IsFinite(tilt))
+            if (!double.IsFinite(x) || !double.IsFinite(z) || !double.IsFinite(tilt) || !double.IsFinite(slipSpeed))
             {
                 _invalid = true;
                 return;
@@ -43,6 +53,8 @@ namespace Evo.Core.Fitness
             {
                 _startX = x;
                 _startZ = z;
+                for (int leg = 0; heights != null && leg < QuadrupedTemplate.LegCount; leg++)
+                    _armed[leg] = Grounded(heights, QuadrupedTemplate.LowerPart(leg));
                 return;
             }
 
@@ -53,6 +65,12 @@ namespace Evo.Core.Fitness
                 _fallenSteps++;
             if (airborne)
                 _airborneSteps++;
+            _slip += slipSpeed * _stepSeconds;
+            bool torsoDown = heights != null && Grounded(heights, 0);
+            if (torsoDown)
+                _torsoSteps++;
+            if (heights != null)
+                CountFootSteps(heights);
 
             if (_settings.EarlyStop && _steps == _earlyStopStep && _dx < _settings.EarlyStopDistance)
             {
@@ -62,6 +80,40 @@ namespace Evo.Core.Fitness
                     _fallenSteps += remaining;
                 if (airborne)
                     _airborneSteps += remaining;
+                if (torsoDown)
+                    _torsoSteps += remaining;
+                // Otherwise a stopped individual would pay for only the slip before the stop.
+                _slip *= (double)(_totalSteps - _warmupStep) / (_earlyStopStep - _warmupStep);
+            }
+        }
+
+        private static bool Grounded(float[] heights, int part) => heights[part] < QuadrupedTemplate.GroundedHeight;
+
+        private void CountFootSteps(float[] heights)
+        {
+            int grounded = 0;
+            for (int leg = 0; leg < QuadrupedTemplate.LegCount; leg++)
+                if (Grounded(heights, QuadrupedTemplate.LowerPart(leg)))
+                    grounded++;
+
+            for (int leg = 0; leg < QuadrupedTemplate.LegCount; leg++)
+            {
+                int part = QuadrupedTemplate.LowerPart(leg);
+                if (Grounded(heights, part))
+                {
+                    if (_armed[leg] && !_unsupported[leg] && _peak[leg] >= QuadrupedTemplate.StepHeight)
+                        _footSteps[leg]++;
+                    _armed[leg] = true;
+                    _unsupported[leg] = false;
+                    _peak[leg] = 0;
+                }
+                else
+                {
+                    _peak[leg] = Math.Max(_peak[leg], heights[part]);
+                    // This foot is in the air, so any grounded foot is another one.
+                    if (grounded == 0)
+                        _unsupported[leg] = true;
+                }
             }
         }
 
@@ -80,6 +132,9 @@ namespace Evo.Core.Fitness
                 Horizontal = invalid ? 0 : horizontal,
                 FallenSeconds = _fallenSteps * _stepSeconds,
                 AirborneSeconds = _airborneSteps * _stepSeconds,
+                TorsoSeconds = _torsoSteps * _stepSeconds,
+                Slip = _slip,
+                FootSteps = (int[])_footSteps.Clone(),
                 Steps = _steps,
                 Invalid = invalid,
                 StoppedEarly = _stoppedEarly

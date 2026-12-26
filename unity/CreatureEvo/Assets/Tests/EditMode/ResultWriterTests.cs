@@ -23,7 +23,7 @@ namespace Evo.Core.Tests
             "generation,best,mean,worst,std,diversity,invalid,sim_steps,eval_seconds\n";
 
         private const string IndividualsHeader =
-            "generation,index,fitness,dx,horizontal,t_fallen,t_airborne,invalid,early,steps\n";
+            "generation,index,fitness,dx,horizontal,t_fallen,t_airborne,t_torso,slip,foot_0,foot_1,foot_2,foot_3,invalid,early,steps\n";
 
         private string _root;
 
@@ -67,7 +67,8 @@ namespace Evo.Core.Tests
             var population = new[] { GenomeFactory.Reference(), GenomeFactory.Reference(), GenomeFactory.Reference() };
             var measurements = new[]
             {
-                new Measurement { Dx = 1.5, Horizontal = 0.25, FallenSeconds = 0.1, AirborneSeconds = 0, Steps = 500 },
+                new Measurement { Dx = 1.5, Horizontal = 0.25, FallenSeconds = 0.1, AirborneSeconds = 0, TorsoSeconds = 0.75, Slip = 1.25,
+                    FootSteps = new[] { 1, 2, 3, 4 }, Steps = 500 },
                 new Measurement { Steps = 12, Invalid = true },
                 new Measurement { Dx = -0.5, Horizontal = 2, FallenSeconds = 3, AirborneSeconds = 0.5, Steps = 200, StoppedEarly = true }
             };
@@ -77,9 +78,9 @@ namespace Evo.Core.Tests
         private static string MixedGeneration(int g) => g + ",3.5,2.5,1.5,1,0,1,712,12.5\n";
 
         private static string MixedIndividuals(int g) =>
-            g + ",0,3.5,1.5,0.25,0.1,0,0,0,500\n" +
-            g + ",1,-1000000,0,0,0,0,1,0,12\n" +
-            g + ",2,1.5,-0.5,2,3,0.5,0,1,200\n";
+            g + ",0,3.5,1.5,0.25,0.1,0,0.75,1.25,1,2,3,4,0,0,500\n" +
+            g + ",1,-1000000,0,0,0,0,0,0,0,0,0,0,1,0,12\n" +
+            g + ",2,1.5,-0.5,2,3,0.5,0,0,0,0,0,0,0,1,200\n";
 
         [Test]
         public void Run_directory_is_named_after_id_seed_and_time()
@@ -181,8 +182,8 @@ namespace Evo.Core.Tests
                 "4,0.10000000149011612,0.10000000149011612,0.10000000149011612,0,1,0,4294967294,0.1\n",
                 ReadShared(run, "generations.csv"));
             Assert.AreEqual(IndividualsHeader +
-                "4,0,0.1,0,0,0,0,0,0,2147483647\n" +
-                "4,1,0.1,0,0,0,0,0,0,2147483647\n",
+                "4,0,0.1,0,0,0,0,0,0,0,0,0,0,0,0,2147483647\n" +
+                "4,1,0.1,0,0,0,0,0,0,0,0,0,0,0,0,2147483647\n",
                 ReadShared(run, "individuals.csv"));
         }
 

@@ -23,7 +23,7 @@ namespace Evo.Sim.Tests
     {
         const string GenerationsHeader = "generation,best,mean,worst,std,diversity,invalid,sim_steps,eval_seconds";
         const string IndividualsHeader =
-            "generation,index,fitness,dx,horizontal,t_fallen,t_airborne,invalid,early,steps";
+            "generation,index,fitness,dx,horizontal,t_fallen,t_airborne,t_torso,slip,foot_0,foot_1,foot_2,foot_3,invalid,early,steps";
 
         SimulationMode _mode;
         string _root;

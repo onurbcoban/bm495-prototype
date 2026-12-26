@@ -31,7 +31,7 @@ namespace Evo.Core.IO
                 Directory.CreateDirectory(_bestDirectory);
 
                 _generations.WriteLine("generation,best,mean,worst,std,diversity,invalid,sim_steps,eval_seconds");
-                _individuals.WriteLine("generation,index,fitness,dx,horizontal,t_fallen,t_airborne,invalid,early,steps");
+                _individuals.WriteLine("generation,index,fitness,dx,horizontal,t_fallen,t_airborne,t_torso,slip,foot_0,foot_1,foot_2,foot_3,invalid,early,steps");
                 Flush();
             }
             catch
@@ -56,7 +56,7 @@ namespace Evo.Core.IO
             {
                 Measurement m = measurements[i];
                 _individuals.WriteLine(FormattableString.Invariant(
-                    $"{generation},{i},{fitness[i]:R},{m.Dx:R},{m.Horizontal:R},{m.FallenSeconds:R},{m.AirborneSeconds:R},{(m.Invalid ? 1 : 0)},{(m.StoppedEarly ? 1 : 0)},{m.Steps}"));
+                    $"{generation},{i},{fitness[i]:R},{m.Dx:R},{m.Horizontal:R},{m.FallenSeconds:R},{m.AirborneSeconds:R},{m.TorsoSeconds:R},{m.Slip:R},{string.Join(",", m.FootSteps)},{(m.Invalid ? 1 : 0)},{(m.StoppedEarly ? 1 : 0)},{m.Steps}"));
                 if (fitness[i] > fitness[best])
                     best = i;
             }

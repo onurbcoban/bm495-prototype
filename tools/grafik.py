@@ -1,18 +1,25 @@
-"""Draw the D2 timing chart and the fitness curves of evolution runs into docs/grafikler.
+"""Draw the D2 timing chart, the fitness curves and population stages of evolution runs, and
+frames of replay videos into docs/grafikler.
 
 Usage: python tools/grafik.py d2
        python tools/grafik.py evrim RUN_DIRECTORY [...]
+       python tools/grafik.py asama RUN_DIRECTORY [...]
+       python tools/grafik.py kareler VIDEO [...] --ad NAME
 """
 import argparse
+import contextlib
 import json
+import shutil
+import tempfile
 from pathlib import Path
 from statistics import median
 
+import cv2
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter, MaxNLocator
 
 from deney import OUT, PLACEMENTS, ROOT, SEEDS, configs
-from ozet import num, rows, runs, seconds
+from ozet import individuals, num, rows, runs, seconds, stage
 
 CHARTS = ROOT / "docs" / "grafikler"
 COLORS = ("#257de0", "#f47230", "#00b894", "#7820b6", "#931a1a")
@@ -23,6 +30,11 @@ SIZE, DPI = (9.6, 5.4), 200
 PX = 72 / 100
 LINE = 2 * PX
 NFR_SECONDS = 60
+# Population stages, bottom area first: walking stands out, fallen recedes.
+STAGES = {"yürüyen": COLORS[0], "kayan": COLORS[1], "duran": MUTED, "devrik": AXIS}
+FRAME_SECONDS = (1, 3, 5, 8, 11, 14)
+# Half of the player's 1280 x 720 would leave a three-row PNG well over 1 MB.
+FRAME_SIZE = (320, 180)
 
 
 def figure():
@@ -85,12 +97,18 @@ def experiment_of(run):
     return config["id"], config["seed"]
 
 
-def evrim(runs):
+def seeded(runs):
+    """(id, seed, path) of runs of one experiment, one per seed, in seed order."""
     found = sorted((*experiment_of(run), Path(run)) for run in runs)
     if len({id for id, _, _ in found}) != 1:
         raise ValueError("the runs must be of one experiment id")
     if len({seed for _, seed, _ in found}) != len(found):
         raise ValueError("a seed is given twice")
+    return found
+
+
+def evrim(runs):
+    found = seeded(runs)
     fig = figure()
     panels = fig.subplots(1, 2, sharey=True)
     for axes, column, title in zip(panels, ("best", "mean"), ("En iyi birey", "Popülasyon ortalaması")):
@@ -110,16 +128,102 @@ def evrim(runs):
     return fig
 
 
+def asama(runs):
+    found = seeded(runs)
+    fig = figure()
+    panels = fig.subplots(1, len(found), sharey=True, squeeze=False)[0]
+    size = 0
+    for axes, (_, seed, run) in zip(panels, found):
+        generations = {}
+        for row in individuals(run):
+            generations.setdefault(row["generation"], []).append(stage(row))
+        x = sorted(generations)
+        counts = [[generations[g].count(name) for g in x] for name in STAGES]
+        size = max(size, *(len(stages) for stages in generations.values()))
+        # An area of one point has no width.
+        if len(x) == 1:
+            x, counts = [x[0] - 0.4, x[0] + 0.4], [values * 2 for values in counts]
+        style(axes)
+        areas = axes.stackplot(x, counts, colors=list(STAGES.values()),
+                               labels=[name.capitalize() for name in STAGES],
+                               edgecolor="white", linewidth=PX)
+        axes.set_xlim(x[0], x[-1])
+        axes.set_title(f"Tohum {seed}", color=INK)
+        axes.set_xlabel("Nesil")
+        axes.xaxis.set_major_locator(MaxNLocator(integer=True, min_n_ticks=1))
+    panels[0].set_ylim(0, size)
+    panels[0].set_ylabel("Birey sayısı")
+    legend(fig, areas, [area.get_label() for area in areas])
+    return fig
+
+
+def frames_of(video):
+    """The frames of a video at FRAME_SECONDS, scaled down, in RGB; none after its end."""
+    video = Path(video).resolve()
+    # cv2 reads paths as ANSI, so it gets a relative ASCII name of a copy.
+    copy = "video" + video.suffix
+    with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
+        try:
+            shutil.copyfile(video, copy)
+        except OSError as error:
+            raise RuntimeError(f"cannot open {video}: {error}") from error
+        capture = cv2.VideoCapture(copy)
+        try:
+            if not capture.isOpened():
+                raise RuntimeError(f"cannot open {video}")
+            fps = capture.get(cv2.CAP_PROP_FPS)
+            frames, number = [], -1
+            for second in FRAME_SECONDS:
+                # Read in order: seeking by frame number is not exact in compressed video.
+                while number < round(second * fps):
+                    if not capture.grab():
+                        # The replay of an individual that was stopped early.
+                        return frames
+                    number += 1
+                ok, frame = capture.retrieve()
+                if not ok:
+                    raise RuntimeError(f"cannot read second {second} of {video}")
+                frame = cv2.resize(frame, FRAME_SIZE, interpolation=cv2.INTER_AREA)
+                frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        finally:
+            capture.release()
+    return frames
+
+
+def kareler(videos):
+    fig = figure()
+    fig.set_size_inches(12, 0.4 + 0.95 * len(videos))
+    grid = fig.subplots(len(videos), len(FRAME_SECONDS), squeeze=False)
+    for line, video in zip(grid, videos):
+        for axes in line:
+            axes.set_xticks([])
+            axes.set_yticks([])
+            axes.spines[:].set_visible(False)
+        for axes, frame in zip(line, frames_of(video)):
+            axes.imshow(frame)
+        line[0].set_ylabel(Path(video).stem, rotation=0, ha="right", va="center", color=INK, fontsize=8)
+    for axes, second in zip(grid[0], FRAME_SECONDS):
+        axes.set_title(f"{second} s", color=INK)
+    return fig
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Draw the D2 chart or the fitness curves of runs.")
+    parser = argparse.ArgumentParser(description="Draw the D2 chart, the charts of runs or video frames.")
     charts = parser.add_subparsers(dest="chart", required=True)
     charts.add_parser("d2")
-    charts.add_parser("evrim").add_argument("runs", nargs="+", type=Path, metavar="RUN_DIRECTORY")
+    for chart in ("evrim", "asama"):
+        charts.add_parser(chart).add_argument("runs", nargs="+", type=Path, metavar="RUN_DIRECTORY")
+    frames = charts.add_parser("kareler")
+    frames.add_argument("videos", nargs="+", type=Path, metavar="VIDEO")
+    frames.add_argument("--ad", required=True, help="name of the PNG, without .png")
     args = parser.parse_args()
     if args.chart == "d2":
         fig, name = d2(OUT), "d2-sure.png"
+    elif args.chart == "kareler":
+        fig, name = kareler(args.videos), f"{args.ad}.png"
     else:
-        fig, name = evrim(args.runs), f"{experiment_of(args.runs[0])[0]}-evrim.png"
+        draw = evrim if args.chart == "evrim" else asama
+        fig, name = draw(args.runs), f"{experiment_of(args.runs[0])[0]}-{args.chart}.png"
     CHARTS.mkdir(parents=True, exist_ok=True)
     fig.savefig(CHARTS / name)
     print((CHARTS / name).relative_to(ROOT).as_posix())

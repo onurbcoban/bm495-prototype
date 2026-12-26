@@ -44,7 +44,7 @@ namespace Evo.Sim.Tests
         }
 
         public static string Text(Measurement m) =>
-            FormattableString.Invariant($"dx={m.Dx:R} horizontal={m.Horizontal:R} fallen={m.FallenSeconds:R} airborne={m.AirborneSeconds:R} steps={m.Steps} invalid={m.Invalid} early={m.StoppedEarly}");
+            FormattableString.Invariant($"dx={m.Dx:R} horizontal={m.Horizontal:R} fallen={m.FallenSeconds:R} airborne={m.AirborneSeconds:R} torso={m.TorsoSeconds:R} slip={m.Slip:R} feet={string.Join(",", m.FootSteps)} steps={m.Steps} invalid={m.Invalid} early={m.StoppedEarly}");
 
         public static void AssertSame(Measurement expected, Measurement actual, string what) =>
             Assert.AreEqual(Text(expected), Text(actual), what);
@@ -105,6 +105,7 @@ namespace Evo.Sim.Tests
             var creatures = new Creature[n];
             var trackers = new FitnessTracker[n];
             var results = new Measurement[n];
+            var heights = new float[QuadrupedTemplate.PartCount];
             for (int i = 0; i < n; i++)
             {
                 var origin = new Vector3(0f, 0f, lanes ? (float)(i * sim.LaneSpacing) : 0f);
@@ -122,7 +123,12 @@ namespace Evo.Sim.Tests
                 {
                     if (results[i] != null) continue;
                     if (creatures[i].Unstable) trackers[i].MarkInvalid();
-                    else trackers[i].Step(creatures[i].Position.x, creatures[i].Position.z, creatures[i].Tilt, creatures[i].Airborne);
+                    else
+                    {
+                        creatures[i].ReadHeights(heights);
+                        trackers[i].Step(creatures[i].Position.x, creatures[i].Position.z, creatures[i].Tilt, creatures[i].Airborne,
+                            creatures[i].SlipSpeed, heights);
+                    }
                     if (!trackers[i].Done) continue;
                     results[i] = trackers[i].Finish();
                     creatures[i].Destroy();

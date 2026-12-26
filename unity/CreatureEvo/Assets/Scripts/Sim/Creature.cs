@@ -38,6 +38,25 @@ namespace Evo.Sim
             }
         }
 
+        // Sum of the horizontal speeds of the lowest points of the parts below GroundedHeight, m/s.
+        public double SlipSpeed
+        {
+            get
+            {
+                double sum = 0;
+                for (int i = 0; i < _parts.Length; i++)
+                {
+                    Vector3 lowest = LowestPoint(i);
+                    if (lowest.y >= QuadrupedTemplate.GroundedHeight)
+                        continue;
+                    Vector3 velocity = _parts[i].GetPointVelocity(lowest);
+                    sum += new Vector2(velocity.x, velocity.z).magnitude;
+                }
+
+                return sum;
+            }
+        }
+
         public bool Unstable
         {
             get
@@ -99,6 +118,16 @@ namespace Evo.Sim
             Write(torso.right, sensors, ref next);
         }
 
+        // Height of the lowest point of each part, indexed by part id. The ground is the plane y = 0.
+        public void ReadHeights(float[] heights)
+        {
+            if (heights.Length != _parts.Length)
+                throw new ArgumentException($"Expected {_parts.Length} heights, got {heights.Length}.", nameof(heights));
+
+            for (int i = 0; i < _parts.Length; i++)
+                heights[i] = LowestPoint(i).y;
+        }
+
         public void Destroy()
         {
             // Immediate: the manual stepping loop never ends the frame that Destroy waits for.
@@ -108,6 +137,17 @@ namespace Evo.Sim
 
         // The ground is the plane y = 0.
         private bool TouchesGround(int part) => _colliders[part].bounds.min.y < QuadrupedTemplate.ContactHeight;
+
+        // Half a box size along each local axis, on the side that points down. The box is centred and unscaled.
+        private Vector3 LowestPoint(int part)
+        {
+            Transform body = _parts[part].transform;
+            Vector3 half = _colliders[part].size / 2f;
+            return body.position + Downward(body.right, half.x) + Downward(body.up, half.y)
+                + Downward(body.forward, half.z);
+        }
+
+        private static Vector3 Downward(Vector3 axis, float length) => axis * (axis.y > 0f ? -length : length);
 
         private static void Write(Vector3 value, float[] sensors, ref int next)
         {

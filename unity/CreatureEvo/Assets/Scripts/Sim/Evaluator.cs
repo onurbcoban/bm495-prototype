@@ -20,6 +20,7 @@ namespace Evo.Sim
         private readonly FitnessSettings _fitness;
         // One shared by all lanes, or one per creature of a group.
         private readonly Scene[] _scenes;
+        private readonly float[] _heights = new float[QuadrupedTemplate.PartCount];
 
         public Evaluator(SimSettings sim, FitnessSettings fitness)
         {
@@ -108,7 +109,9 @@ namespace Evo.Sim
                         else
                         {
                             Vector3 position = creature.Position;
-                            tracker.Step(position.x, position.z, creature.Tilt, creature.Airborne);
+                            creature.ReadHeights(_heights);
+                            tracker.Step(position.x, position.z, creature.Tilt, creature.Airborne,
+                                creature.SlipSpeed, _heights);
                             afterStep?.Invoke(creature, n + 1);
                         }
 

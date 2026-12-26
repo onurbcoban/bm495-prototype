@@ -30,6 +30,7 @@ namespace Evo.Sim.Tests
             {
                 Creature creature = Build(genomes[i]);
                 var tracker = new FitnessTracker(fitness, 0.02);
+                var heights = new float[QuadrupedTemplate.PartCount];
                 for (int n = 0; !tracker.Done; n++)
                 {
                     creature.Drive(n * 0.02);
@@ -37,7 +38,11 @@ namespace Evo.Sim.Tests
                     if (creature.Unstable)
                         tracker.MarkInvalid();
                     else
-                        tracker.Step(creature.Position.x, creature.Position.z, creature.Tilt, creature.Airborne);
+                    {
+                        creature.ReadHeights(heights);
+                        tracker.Step(creature.Position.x, creature.Position.z, creature.Tilt, creature.Airborne,
+                            creature.SlipSpeed, heights);
+                    }
                 }
 
                 Measurement expected = tracker.Finish();
@@ -333,6 +338,10 @@ namespace Evo.Sim.Tests
                 $"{label}: FallenSeconds {expected.FallenSeconds:R} != {actual.FallenSeconds:R}");
             Assert.IsTrue(expected.AirborneSeconds == actual.AirborneSeconds,
                 $"{label}: AirborneSeconds {expected.AirborneSeconds:R} != {actual.AirborneSeconds:R}");
+            Assert.IsTrue(expected.TorsoSeconds == actual.TorsoSeconds,
+                $"{label}: TorsoSeconds {expected.TorsoSeconds:R} != {actual.TorsoSeconds:R}");
+            Assert.IsTrue(expected.Slip == actual.Slip, $"{label}: Slip {expected.Slip:R} != {actual.Slip:R}");
+            CollectionAssert.AreEqual(expected.FootSteps, actual.FootSteps, $"{label}: FootSteps");
             Assert.IsTrue(expected.Steps == actual.Steps, $"{label}: Steps {expected.Steps} != {actual.Steps}");
             Assert.IsTrue(expected.Invalid == actual.Invalid,
                 $"{label}: Invalid {expected.Invalid} != {actual.Invalid}");

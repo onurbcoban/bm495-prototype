@@ -62,6 +62,37 @@ namespace Evo.Sim.Tests
         }
 
         [Test]
+        public void Fitness_column_is_the_formula_of_the_other_columns()
+        {
+            string json = Config().Replace("\"warmup\": 0.2", "\"warmup\": 0.2, \"w_slip\": 0.5");
+            FitnessSettings settings = ConfigLoader.Parse(json).Fitness;
+            Assert.AreEqual(0.5f, (float)settings.SlipWeight);
+            string directory = Run(json);
+            string[] names = File.ReadLines(Path.Combine(directory, "individuals.csv")).First().Split(',');
+            bool slipped = false;
+
+            foreach (string row in Rows(directory, "individuals.csv"))
+            {
+                string[] cells = row.Split(',');
+                double Cell(string name) => double.Parse(cells[Array.IndexOf(names, name)], CultureInfo.InvariantCulture);
+                var measurement = new Measurement
+                {
+                    Dx = Cell("dx"),
+                    FallenSeconds = Cell("t_fallen"),
+                    AirborneSeconds = Cell("t_airborne"),
+                    TorsoSeconds = Cell("t_torso"),
+                    Slip = Cell("slip"),
+                    Invalid = Cell("invalid") != 0
+                };
+
+                Assert.AreEqual(WalkingFitness.Of(measurement, settings), (float)Cell("fitness"), row);
+                slipped |= measurement.Slip > 0;
+            }
+
+            Assert.IsTrue(slipped, "no individual slipped");
+        }
+
+        [Test]
         public void Matches_a_hand_written_loop()
         {
             string json = Config();

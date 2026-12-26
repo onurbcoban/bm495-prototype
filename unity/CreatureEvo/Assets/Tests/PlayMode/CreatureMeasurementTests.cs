@@ -1,4 +1,5 @@
 using System;
+using Evo.Core;
 using Evo.Core.Genomes;
 using NUnit.Framework;
 using UnityEngine;
@@ -102,6 +103,92 @@ namespace Evo.Sim.Tests
             Creature creature = Build(GenomeFactory.Reference());
 
             Assert.Throws<ArgumentException>(() => creature.ReadSensors(new float[QuadrupedTemplate.SensorCount - 1]));
+        }
+
+        [Test]
+        public void Fresh_reference_has_its_feet_one_centimetre_up_and_does_not_slip()
+        {
+            Creature creature = Build(GenomeFactory.Reference());
+            var heights = new float[QuadrupedTemplate.PartCount];
+
+            creature.ReadHeights(heights);
+
+            Assert.AreEqual(0.0, creature.SlipSpeed);
+            float lowest = float.MaxValue;
+            for (int leg = 0; leg < QuadrupedTemplate.LegCount; leg++)
+                lowest = Mathf.Min(lowest, heights[QuadrupedTemplate.LowerPart(leg)]);
+            Assert.AreEqual(0.01f, lowest, 1e-5f);
+        }
+
+        [Test]
+        public void Heights_and_slip_speed_match_the_eight_corners_of_every_box()
+        {
+            var creatures = new Creature[5];
+            for (int i = 0; i < creatures.Length; i++)
+                creatures[i] = Build(
+                    i % 2 == 0
+                        ? GenomeFactory.Random(ControllerKind.Sine, 0, new Rng((ulong)(i + 1)))
+                        : GenomeFactory.Random(ControllerKind.NeuralNet, 16, new Rng((ulong)(i + 1))),
+                    new Vector3(0f, 0f, 5f * i));
+            var heights = new float[QuadrupedTemplate.PartCount];
+            bool slipped = false, still = false;
+
+            for (int step = 0; step < 200; step++)
+            {
+                foreach (Creature creature in creatures)
+                    creature.Drive(step * 0.02);
+                Simulate(1);
+
+                for (int i = 0; i < creatures.Length; i++)
+                {
+                    creatures[i].ReadHeights(heights);
+                    double expected = 0;
+                    for (int part = 0; part < QuadrupedTemplate.PartCount; part++)
+                    {
+                        ArticulationBody body = creatures[i].Parts[part];
+                        Vector3 lowest = LowestCorner(body);
+                        Assert.AreEqual(lowest.y, heights[part], 1e-5f, $"step {step}, creature {i}, part {part}");
+                        if (lowest.y < QuadrupedTemplate.GroundedHeight)
+                        {
+                            Vector3 velocity = body.GetPointVelocity(lowest);
+                            expected += new Vector2(velocity.x, velocity.z).magnitude;
+                        }
+                    }
+
+                    double actual = creatures[i].SlipSpeed;
+                    Assert.AreEqual(expected, actual, 1e-3, $"step {step}, creature {i}");
+                    slipped |= actual > 0.1;
+                    still |= actual == 0;
+                }
+            }
+
+            Assert.IsTrue(slipped, "nothing slipped");
+            Assert.IsTrue(still, "something slipped at every step");
+        }
+
+        [Test]
+        public void Height_array_of_the_wrong_length_is_rejected()
+        {
+            Creature creature = Build(GenomeFactory.Reference());
+
+            Assert.Throws<ArgumentException>(() => creature.ReadHeights(new float[QuadrupedTemplate.PartCount - 1]));
+        }
+
+        private static Vector3 LowestCorner(ArticulationBody body)
+        {
+            Vector3 half = body.GetComponent<BoxCollider>().size / 2f;
+            var lowest = new Vector3(0f, float.MaxValue, 0f);
+            for (int corner = 0; corner < 8; corner++)
+            {
+                Vector3 point = body.transform.TransformPoint(new Vector3(
+                    (corner & 1) == 0 ? -half.x : half.x,
+                    (corner & 2) == 0 ? -half.y : half.y,
+                    (corner & 4) == 0 ? -half.z : half.z));
+                if (point.y < lowest.y)
+                    lowest = point;
+            }
+
+            return lowest;
         }
 
         private void AssertFeet(float expected)
